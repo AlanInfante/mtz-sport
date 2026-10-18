@@ -11,6 +11,9 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  // Step 5 (public catalog / SEO) and step 11 (WhatsApp)
+  NEXT_PUBLIC_SITE_URL: z.url(),
+  NEXT_PUBLIC_WHATSAPP_NUMBER: z.string().regex(/^\d{8,15}$/, "digits only, with country code"),
 });
 
 export type Env = z.infer<typeof schema>;

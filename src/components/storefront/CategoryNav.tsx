@@ -1,0 +1,44 @@
+import Link from "next/link";
+
+type CategoryLink = { slug: string; name: string; isComboCategory: boolean };
+
+export function CategoryNav({
+  categories,
+  activeSlug,
+}: {
+  categories: CategoryLink[];
+  activeSlug?: string;
+}) {
+  const links = categories.filter((category) => !category.isComboCategory);
+  return (
+    <nav aria-label="Categorías" className="flex flex-wrap gap-2">
+      <Link
+        href="/productos"
+        aria-current={activeSlug ? undefined : "page"}
+        className={chip(!activeSlug)}
+      >
+        Todos
+      </Link>
+      {links.map((category) => (
+        <Link
+          key={category.slug}
+          href={`/productos/${category.slug}`}
+          aria-current={category.slug === activeSlug ? "page" : undefined}
+          className={chip(category.slug === activeSlug)}
+        >
+          {category.name}
+        </Link>
+      ))}
+      <Link href="/combos" className={chip(false)}>
+        Combos
+      </Link>
+    </nav>
+  );
+}
+
+function chip(active: boolean) {
+  return [
+    "rounded-full border px-4 py-1.5 text-sm font-medium",
+    active ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted",
+  ].join(" ");
+}

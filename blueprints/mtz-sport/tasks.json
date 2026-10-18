@@ -250,7 +250,8 @@
       "app/(storefront)/combos/page.tsx",
       "src/server/catalog/queries.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "Unknown category slugs get a real HTTP 404 through src/proxy.ts (Cache Components would otherwise stream a 200 + noindex shell)."
   },
   {
     "id": "E1-T11",
