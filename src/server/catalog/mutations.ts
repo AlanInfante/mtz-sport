@@ -26,7 +26,7 @@ function validationError(error: z.ZodError) {
 // ---------------------------------------------------------------------------------------------
 
 export async function createCategory(input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.createCategory", async () => {
     const parsed = categoryInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
@@ -46,7 +46,7 @@ export async function createCategory(input: unknown) {
 }
 
 export async function updateCategory(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.updateCategory", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Categoría inválida");
     const parsed = categoryInputSchema.safeParse(input);
@@ -72,7 +72,7 @@ export async function updateCategory(id: string, input: unknown) {
 }
 
 export async function deleteCategory(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.deleteCategory", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Categoría inválida");
 
@@ -102,7 +102,7 @@ export async function deleteCategory(id: string) {
 // ---------------------------------------------------------------------------------------------
 
 export async function createProduct(input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.createProduct", async () => {
     const parsed = productInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
@@ -120,7 +120,7 @@ export async function createProduct(input: unknown) {
 }
 
 export async function updateProduct(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.updateProduct", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Producto inválido");
     const parsed = productInputSchema.safeParse(input);
@@ -146,7 +146,7 @@ export async function updateProduct(id: string, input: unknown) {
 
 /** Publishing requires at least one active variant: there must be something to sell. */
 export async function publishProduct(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.publishProduct", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Producto inválido");
 
@@ -180,7 +180,7 @@ export async function publishProduct(id: string) {
 }
 
 export async function unpublishProduct(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.unpublishProduct", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Producto inválido");
 
@@ -198,7 +198,7 @@ export async function unpublishProduct(id: string) {
 
 /** Products are never hard-deleted: soft delete keeps order history intact. */
 export async function deleteProduct(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.deleteProduct", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Producto inválido");
 
@@ -221,7 +221,7 @@ export async function deleteProduct(id: string) {
 const DUPLICATE_SKU = "Ya existe una variante con ese SKU. Cada variante necesita un SKU distinto.";
 
 export async function createVariant(productId: string, input: unknown) {
-  return withAdmin(async (admin) => {
+  return withAdmin("catalog.createVariant", async (admin) => {
     const parsedId = z.uuid().safeParse(productId);
     if (!parsedId.success) return fail("validation", "Producto inválido");
     const parsed = variantInputSchema.safeParse(input);
@@ -261,7 +261,7 @@ export async function createVariant(productId: string, input: unknown) {
 }
 
 export async function updateVariant(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.updateVariant", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Variante inválida");
     const parsed = variantUpdateSchema.safeParse(input);
@@ -290,7 +290,7 @@ export async function updateVariant(id: string, input: unknown) {
  * the check and the write.
  */
 export async function adjustStock(variantId: string, newQuantity: number, reason?: string) {
-  return withAdmin(async (admin) => {
+  return withAdmin("catalog.adjustStock", async (admin) => {
     const parsedId = z.uuid().safeParse(variantId);
     if (!parsedId.success) return fail("validation", "Variante inválida");
     const parsedQuantity = z.number().int().min(0).safeParse(newQuantity);
@@ -351,7 +351,7 @@ export async function adjustStock(variantId: string, newQuantity: number, reason
 }
 
 export async function deleteVariant(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("catalog.deleteVariant", async () => {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) return fail("validation", "Variante inválida");
 

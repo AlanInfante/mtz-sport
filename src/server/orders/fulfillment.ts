@@ -79,7 +79,7 @@ export async function changeOrderStatus(
   nextStatus: string,
   options: StatusChangeOptions = {},
 ) {
-  return withAdmin(async (admin) => {
+  return withAdmin("orders.changeOrderStatus", async (admin) => {
     const parsedId = idSchema.safeParse(orderId);
     if (!parsedId.success) return fail("validation", "Pedido inválido");
     if (!isOrderStatus(nextStatus)) return fail("validation", "Estado inválido");
@@ -171,7 +171,7 @@ export async function changeOrderStatus(
  * qualify: online payments are confirmed by the verified Mercado Pago webhook, never by a click.
  */
 export async function markCashOrderPaid(orderId: string) {
-  return withAdmin(async (admin) => {
+  return withAdmin("orders.markCashOrderPaid", async (admin) => {
     const parsedId = idSchema.safeParse(orderId);
     if (!parsedId.success) return fail("validation", "Pedido inválido");
 

@@ -29,7 +29,7 @@ function validationError(error: z.ZodError) {
 }
 
 export async function createTestimonial(input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("testimonials.createTestimonial", async () => {
     const parsed = testimonialInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
     const [created] = await getDb().insert(testimonial).values(parsed.data).returning();
@@ -40,7 +40,7 @@ export async function createTestimonial(input: unknown) {
 }
 
 export async function updateTestimonial(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("testimonials.updateTestimonial", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Testimonio inválido");
     const parsed = testimonialInputSchema.safeParse(input);
@@ -57,7 +57,7 @@ export async function updateTestimonial(id: string, input: unknown) {
 }
 
 export async function deleteTestimonial(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("testimonials.deleteTestimonial", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Testimonio inválido");
     const deleted = await getDb()

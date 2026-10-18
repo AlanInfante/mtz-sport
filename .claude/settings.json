@@ -16,6 +16,7 @@
       "Bash(pnpm db:seed)",
       "Bash(pnpm check:mp-sandbox)",
       "Bash(pnpm reconcile:payments)",
+      "Bash(pnpm check:sentry)",
       "Bash(pnpm pkg set:*)",
       "Bash(pnpm approve-builds:*)",
       "Bash(pnpm add:*)",

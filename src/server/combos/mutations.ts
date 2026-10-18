@@ -57,7 +57,7 @@ async function recomputeSavings(tx: Tx, comboId: string) {
 }
 
 export async function createCombo(input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("combos.createCombo", async () => {
     const parsed = comboInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
     try {
@@ -73,7 +73,7 @@ export async function createCombo(input: unknown) {
 }
 
 export async function updateCombo(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("combos.updateCombo", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Combo inválido");
     const parsed = comboInputSchema.safeParse(input);
@@ -102,7 +102,7 @@ export async function updateCombo(id: string, input: unknown) {
 
 /** Replaces the combo's display items and recomputes the saved "ahorrás" amount. */
 export async function setComboItems(comboId: string, items: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("combos.setComboItems", async () => {
     const parsedId = idSchema.safeParse(comboId);
     if (!parsedId.success) return fail("validation", "Combo inválido");
     const parsed = comboItemsSchema.safeParse(items);
@@ -151,7 +151,7 @@ export async function setComboItems(comboId: string, items: unknown) {
 
 /** Publishing needs at least one included item: an empty combo is not something to sell. */
 export async function publishCombo(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("combos.publishCombo", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Combo inválido");
 
@@ -182,7 +182,7 @@ export async function publishCombo(id: string) {
 }
 
 export async function unpublishCombo(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("combos.unpublishCombo", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Combo inválido");
     const [updated] = await getDb()
@@ -198,7 +198,7 @@ export async function unpublishCombo(id: string) {
 }
 
 export async function deleteCombo(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("combos.deleteCombo", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Combo inválido");
     const [updated] = await getDb()
@@ -218,7 +218,7 @@ export async function deleteCombo(id: string) {
  * the units already reserved by checkouts in progress.
  */
 export async function adjustComboStock(comboId: string, newQuantity: number, reason?: string) {
-  return withAdmin(async (admin) => {
+  return withAdmin("combos.adjustComboStock", async (admin) => {
     const parsedId = idSchema.safeParse(comboId);
     if (!parsedId.success) return fail("validation", "Combo inválido");
     const quantity = z.number().int().min(0).safeParse(newQuantity);

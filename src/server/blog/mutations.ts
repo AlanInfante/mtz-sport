@@ -27,7 +27,7 @@ function validationError(error: z.ZodError) {
 }
 
 export async function createBlogPost(input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("blog.createBlogPost", async () => {
     const parsed = blogPostInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
     try {
@@ -43,7 +43,7 @@ export async function createBlogPost(input: unknown) {
 }
 
 export async function updateBlogPost(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("blog.updateBlogPost", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Post inválido");
     const parsed = blogPostInputSchema.safeParse(input);
@@ -67,7 +67,7 @@ export async function updateBlogPost(id: string, input: unknown) {
 
 /** Publishes right now (the operator does not have to type a date). */
 export async function publishBlogPostNow(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("blog.publishBlogPostNow", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Post inválido");
     const [updated] = await getDb()
@@ -84,7 +84,7 @@ export async function publishBlogPostNow(id: string) {
 
 /** Back to draft: disappears from /blog and from the sitemap. */
 export async function unpublishBlogPost(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("blog.unpublishBlogPost", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Post inválido");
     const [updated] = await getDb()
@@ -100,7 +100,7 @@ export async function unpublishBlogPost(id: string) {
 }
 
 export async function deleteBlogPost(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("blog.deleteBlogPost", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Post inválido");
     const deleted = await getDb()

@@ -26,7 +26,7 @@ function validationError(error: z.ZodError) {
 }
 
 export async function createBanner(input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("banners.createBanner", async () => {
     const parsed = bannerInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
     const [created] = await getDb().insert(banner).values(parsed.data).returning();
@@ -37,7 +37,7 @@ export async function createBanner(input: unknown) {
 }
 
 export async function updateBanner(id: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin("banners.updateBanner", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Banner inválido");
     const parsed = bannerInputSchema.safeParse(input);
@@ -54,7 +54,7 @@ export async function updateBanner(id: string, input: unknown) {
 }
 
 export async function deleteBanner(id: string) {
-  return withAdmin(async () => {
+  return withAdmin("banners.deleteBanner", async () => {
     const parsedId = idSchema.safeParse(id);
     if (!parsedId.success) return fail("validation", "Banner inválido");
     const deleted = await getDb()

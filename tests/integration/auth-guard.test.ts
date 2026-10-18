@@ -108,7 +108,7 @@ describe("admin session accessor and guard", () => {
   it("withAdmin() returns the typed error result and never runs the action", async () => {
     const { withAdmin } = await import("../../src/server/auth/guard.ts");
     const action = vi.fn();
-    const result = await withAdmin(action);
+    const result = await withAdmin("test.action", action);
     expect(result).toMatchObject({ ok: false, error: { code: "unauthorized" } });
     expect(action).not.toHaveBeenCalled();
   });

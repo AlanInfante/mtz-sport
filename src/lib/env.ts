@@ -3,6 +3,9 @@ import { z } from "zod";
 // Single point of process.env access for application code. Each variable is required from the
 // build step named in blueprint §10 ("Requerida desde el paso"); later tasks extend the schema
 // below as their step is reached, so an early checkout never fails on a variable it does not use.
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // Step 1
@@ -23,6 +26,12 @@ const schema = z.object({
   NEXT_PUBLIC_GA_MEASUREMENT_ID: z
     .string()
     .regex(/^G-[A-Z0-9]+$/, "expected a GA4 id like G-XXXXXXXXXX"),
+  // Step 12 (error tracking) — all optional: without a DSN the tracker is simply off.
+  SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
+  SENTRY_ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().optional()),
+  SENTRY_RELEASE: z.preprocess(emptyToUndefined, z.string().optional()),
+  VERCEL_GIT_COMMIT_SHA: z.preprocess(emptyToUndefined, z.string().optional()),
+  GITHUB_SHA: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -38,4 +47,10 @@ export function getEnv(): Env {
   }
   cached = parsed.data;
   return cached;
+}
+
+/** The build identifier errors are tagged with: the git commit SHA of the deployed build. */
+export function getRelease(): string {
+  const env = getEnv();
+  return env.SENTRY_RELEASE ?? env.VERCEL_GIT_COMMIT_SHA ?? env.GITHUB_SHA ?? "dev";
 }

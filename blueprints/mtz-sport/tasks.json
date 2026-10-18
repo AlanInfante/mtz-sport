@@ -714,7 +714,8 @@
       "src/server/observability/logger.ts",
       "tests/integration/structured-logging.test.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "Structured JSON logging verified by tests. Sentry wiring (release=build SHA, privacy settings, DSN-gated init) verified with a mocked SDK; the live read-back from the Sentry API is NOT verified — needs SENTRY_DSN/AUTH_TOKEN/ORG/PROJECT, then run: pnpm check:sentry."
   },
   {
     "id": "E2-T16",
