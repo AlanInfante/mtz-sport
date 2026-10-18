@@ -593,7 +593,7 @@
       "src/server/blog/mutations.ts",
       "tests/integration/admin-blog.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T11",
