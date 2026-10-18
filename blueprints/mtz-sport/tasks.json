@@ -276,7 +276,7 @@
       "src/lib/seo.ts",
       "tests/integration/pdp-structured-data.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T12",
