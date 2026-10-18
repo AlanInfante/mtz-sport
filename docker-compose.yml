@@ -18,6 +18,7 @@ services:
       retries: 20
     volumes:
       - mtz-sport-postgres-test-data:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
 
 volumes:
   mtz-sport-postgres-test-data:

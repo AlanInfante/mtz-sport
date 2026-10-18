@@ -1,0 +1,25 @@
+import { z } from "zod";
+
+// Single point of process.env access for application code. Each variable is required from the
+// build step named in blueprint §10 ("Requerida desde el paso"); later tasks extend the schema
+// below as their step is reached, so an early checkout never fails on a variable it does not use.
+const schema = z.object({
+  // Step 1
+  DATABASE_URL: z.string().min(1),
+  MERCADOPAGO_ACCESS_TOKEN: z.string().min(1),
+});
+
+export type Env = z.infer<typeof schema>;
+
+let cached: Env | undefined;
+
+export function getEnv(): Env {
+  if (cached) return cached;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
+    throw new Error(`Invalid or missing environment variables: ${names.join(", ")}`);
+  }
+  cached = parsed.data;
+  return cached;
+}

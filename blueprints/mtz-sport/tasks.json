@@ -49,7 +49,8 @@
       "src/lib/env.ts",
       ".github/workflows/ci.yml"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "Verify command 2 (check-mp-sandbox) NOT satisfied: no real Mercado Pago sandbox token available (placeholder gets 401). Health endpoint + startup-fails-without-token verified."
   },
   {
     "id": "E1-T3",

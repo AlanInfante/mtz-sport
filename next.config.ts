@@ -13,6 +13,17 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
+  // Tailwind v4 is applied to every stylesheet by the scaffold's Turbopack loader
+  // (@tailwindcss/turbopack) — the generated Next 16 setup, instead of @tailwindcss/postcss.
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
   },
