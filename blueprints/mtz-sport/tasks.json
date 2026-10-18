@@ -741,7 +741,7 @@
       "vercel.json",
       "tests/integration/reconciliation.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T17",

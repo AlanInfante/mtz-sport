@@ -52,6 +52,8 @@ type OrderOptions = {
   quantity?: number;
   variantId?: string;
   createdAt?: Date;
+  /** Payment row to create: defaults to a pending one; null creates none at all. */
+  payment?: { status: string; providerPaymentId?: string | null; amountCents?: number } | null;
 };
 
 /** Inserts an order (with one line and, optionally, its stock reservation) directly. */
@@ -82,13 +84,16 @@ export async function makeOrder(options: OrderOptions = {}) {
     currency: "ARS",
     quantity,
   });
-  await testDb.insert(payment).values({
-    orderId: created.id,
-    provider: options.paymentMethod === "mercadopago" ? "mercadopago" : "cash",
-    status: "pending",
-    amountCents: 100000 * quantity,
-    currency: "ARS",
-  });
+  if (options.payment !== null) {
+    await testDb.insert(payment).values({
+      orderId: created.id,
+      provider: options.paymentMethod === "mercadopago" ? "mercadopago" : "cash",
+      status: options.payment?.status ?? "pending",
+      providerPaymentId: options.payment?.providerPaymentId ?? null,
+      amountCents: options.payment?.amountCents ?? 100000 * quantity,
+      currency: "ARS",
+    });
+  }
 
   if (options.variantId && options.stock && options.stock !== "none") {
     await testDb.insert(reservation).values({

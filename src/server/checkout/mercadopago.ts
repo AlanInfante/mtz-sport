@@ -121,3 +121,43 @@ export function verifyWebhookSignature(input: {
   const b = Buffer.from(received, "utf8");
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+export type RemotePaymentSummary = MercadoPagoPayment;
+
+/**
+ * Payments Mercado Pago changed in the last `hours` hours (newest first), across result pages.
+ * Used by the nightly reconciliation to catch webhooks that never arrived.
+ */
+export async function searchRecentPayments(hours: number): Promise<RemotePaymentSummary[]> {
+  const payments = new Payment(client());
+  const found: RemotePaymentSummary[] = [];
+  const pageSize = 100;
+  const maxPages = 10;
+
+  for (let page = 0; page < maxPages; page++) {
+    const response = await payments.search({
+      options: {
+        sort: "date_last_updated",
+        criteria: "desc",
+        range: "date_last_updated",
+        begin_date: `NOW-${Math.max(1, Math.ceil(hours))}HOURS`,
+        end_date: "NOW",
+        limit: pageSize,
+        offset: page * pageSize,
+      },
+    });
+    const results = response.results ?? [];
+    for (const payment of results) {
+      found.push({
+        id: String(payment.id ?? ""),
+        status: String(payment.status ?? "unknown"),
+        statusDetail: payment.status_detail ?? null,
+        amountCents: Math.round((payment.transaction_amount ?? 0) * 100),
+        currency: payment.currency_id ?? "ARS",
+        externalReference: payment.external_reference ?? null,
+      });
+    }
+    if (results.length < pageSize) break;
+  }
+  return found;
+}
