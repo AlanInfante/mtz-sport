@@ -10,6 +10,7 @@ try {
 export default defineConfig({
   testDir: "./tests/e2e",
   testIgnore: ["**/blueprints/**"],
+  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   retries: 1,
   reporter: [["list"], ["html", { open: "never" }]],
@@ -18,11 +19,19 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: {
-    command: "pnpm build && pnpm start",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Local stand-in for Supabase Auth (NEXT_PUBLIC_SUPABASE_URL points here during e2e).
+      command: "pnpm exec tsx tests/support/run-fake-supabase.ts",
+      port: 54330,
+      reuseExistingServer: true,
+    },
+    {
+      command: "pnpm build && pnpm start",
+      url: "http://localhost:3000",
+      reuseExistingServer: true,
+      timeout: 180_000,
+    },
+  ],
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

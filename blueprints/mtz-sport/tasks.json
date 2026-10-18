@@ -151,7 +151,8 @@
       "src/proxy.ts",
       "tests/e2e/admin-login.spec.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "HTTP 403 for a session without admin_user row is not achievable with cacheComponents streaming (status stays 200 + noindex + forbidden UI); Supabase Auth is exercised against a local GoTrue stand-in (tests/support/fake-supabase-auth.ts), not a real project."
   },
   {
     "id": "E1-T7",

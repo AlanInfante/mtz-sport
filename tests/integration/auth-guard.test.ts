@@ -18,6 +18,12 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+// connection() only means something inside a Next.js request; outside one it must be a no-op.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => {},
+}));
+
 const ADMIN: FakeUser = {
   id: "11111111-1111-4111-8111-111111111111",
   email: "admin@mtzsport.test",
