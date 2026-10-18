@@ -569,7 +569,7 @@
       "src/components/storefront/Carousel.tsx",
       "tests/e2e/homepage-merchandising.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T10",
