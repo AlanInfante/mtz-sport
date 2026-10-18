@@ -224,7 +224,7 @@
       "src/server/catalog/mutations.ts",
       "tests/integration/admin-stock-audit.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T10",

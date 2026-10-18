@@ -12,6 +12,7 @@ import {
   variantInputSchema,
   variantUpdateSchema,
 } from "@/lib/schemas/catalog";
+import { writeAuditLog } from "@/server/audit/log";
 import { withAdmin } from "@/server/auth/guard";
 import { isForeignKeyViolation, isUniqueViolation } from "@/server/db-errors";
 import { invalidateCatalog } from "./cache.ts";
@@ -220,17 +221,33 @@ export async function deleteProduct(id: string) {
 const DUPLICATE_SKU = "Ya existe una variante con ese SKU. Cada variante necesita un SKU distinto.";
 
 export async function createVariant(productId: string, input: unknown) {
-  return withAdmin(async () => {
+  return withAdmin(async (admin) => {
     const parsedId = z.uuid().safeParse(productId);
     if (!parsedId.success) return fail("validation", "Producto inválido");
     const parsed = variantInputSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
     try {
-      const [created] = await getDb()
-        .insert(variant)
-        .values({ ...parsed.data, productId: parsedId.data })
-        .returning();
+      const created = await getDb().transaction(async (tx) => {
+        const [row] = await tx
+          .insert(variant)
+          .values({ ...parsed.data, productId: parsedId.data })
+          .returning();
+        if (row && row.stockQuantity > 0) {
+          // Opening stock is a stock movement too: keep the audit trail complete from day one.
+          await writeAuditLog(
+            {
+              actorId: admin.id,
+              action: "variant.stock_adjusted",
+              targetType: "variant",
+              targetId: row.id,
+              metadata: { previous: 0, next: row.stockQuantity, reason: "initial stock" },
+            },
+            tx,
+          );
+        }
+        return row;
+      });
       if (!created) return fail("unknown", "No se pudo crear la variante");
       invalidateCatalog();
       revalidatePath(`/admin/productos/${parsedId.data}`);
@@ -264,6 +281,72 @@ export async function updateVariant(id: string, input: unknown) {
       if (isUniqueViolation(error)) return fail("duplicate_sku", DUPLICATE_SKU);
       throw error;
     }
+  });
+}
+
+/**
+ * Sets a variant's on-hand stock. The change and its audit_log row (old and new value, real actor)
+ * commit in one transaction, and the row is locked so a concurrent reservation cannot slip between
+ * the check and the write.
+ */
+export async function adjustStock(variantId: string, newQuantity: number, reason?: string) {
+  return withAdmin(async (admin) => {
+    const parsedId = z.uuid().safeParse(variantId);
+    if (!parsedId.success) return fail("validation", "Variante inválida");
+    const parsedQuantity = z.number().int().min(0).safeParse(newQuantity);
+    if (!parsedQuantity.success) {
+      return fail("validation", "El stock debe ser un número entero, 0 o mayor.");
+    }
+    const note = reason?.trim() || null;
+
+    const outcome = await getDb().transaction(async (tx) => {
+      const [current] = await tx
+        .select({
+          id: variant.id,
+          productId: variant.productId,
+          stockQuantity: variant.stockQuantity,
+          stockReserved: variant.stockReserved,
+        })
+        .from(variant)
+        .where(eq(variant.id, parsedId.data))
+        .for("update");
+      if (!current) return { kind: "not_found" as const };
+
+      if (parsedQuantity.data < current.stockReserved) {
+        return { kind: "conflict" as const, reserved: current.stockReserved };
+      }
+
+      await tx
+        .update(variant)
+        .set({ stockQuantity: parsedQuantity.data, updatedAt: new Date() })
+        .where(eq(variant.id, current.id));
+      await writeAuditLog(
+        {
+          actorId: admin.id,
+          action: "variant.stock_adjusted",
+          targetType: "variant",
+          targetId: current.id,
+          metadata: { previous: current.stockQuantity, next: parsedQuantity.data, reason: note },
+        },
+        tx,
+      );
+      return {
+        kind: "ok" as const,
+        productId: current.productId,
+        previous: current.stockQuantity,
+      };
+    });
+
+    if (outcome.kind === "not_found") return fail("not_found", "La variante no existe.");
+    if (outcome.kind === "conflict") {
+      return fail(
+        "stock_conflict",
+        `No se puede dejar el stock en ${parsedQuantity.data}: hay ${outcome.reserved} unidades reservadas por pedidos en curso. El stock mínimo es ${outcome.reserved}.`,
+      );
+    }
+    invalidateCatalog();
+    revalidatePath(`/admin/productos/${outcome.productId}`);
+    return ok({ previous: outcome.previous, next: parsedQuantity.data });
   });
 }
 

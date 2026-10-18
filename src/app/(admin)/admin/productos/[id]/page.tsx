@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ProductEditor, type ProductEditorActions } from "@/components/admin/ProductEditor";
 import { getProductForAdmin, listCategoriesForAdmin } from "@/server/catalog/admin-queries";
 import {
+  adjustStock,
   createProduct,
   createVariant,
   deleteVariant,
@@ -23,6 +24,7 @@ const actions: ProductEditorActions = {
   createVariant,
   updateVariant,
   deleteVariant,
+  adjustStock,
 };
 
 export default async function AdminProductPage({ params }: { params: Promise<{ id: string }> }) {

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
 import type { Result } from "@/lib/result";
 import { ProductForm, type ProductFormValues } from "./ProductForm";
 import { PublishControls } from "./PublishControls";
+import { StockAdjuster } from "./StockAdjuster";
 import { type VariantRowData, VariantsManager } from "./VariantsManager";
 
 type VariantPayload = {
@@ -23,6 +23,11 @@ export type ProductEditorActions = {
   createVariant: (productId: string, payload: VariantPayload) => Promise<Result<unknown>>;
   updateVariant: (id: string, payload: VariantPayload) => Promise<Result<unknown>>;
   deleteVariant: (id: string) => Promise<Result<unknown>>;
+  adjustStock: (
+    variantId: string,
+    newQuantity: number,
+    reason?: string,
+  ) => Promise<Result<{ previous: number; next: number }>>;
 };
 
 export function ProductEditor({
@@ -30,13 +35,11 @@ export function ProductEditor({
   product,
   variants,
   actions,
-  renderStock,
 }: {
   categories: { id: string; name: string }[];
   product: { id: string; isPublished: boolean; values: ProductFormValues } | null;
   variants: VariantRowData[];
   actions: ProductEditorActions;
-  renderStock?: (variant: VariantRowData) => ReactNode;
 }) {
   const router = useRouter();
 
@@ -72,7 +75,13 @@ export function ProductEditor({
         onCreate={(payload) => actions.createVariant(product.id, payload)}
         onUpdate={actions.updateVariant}
         onDelete={actions.deleteVariant}
-        renderStock={renderStock}
+        renderStock={(variant) => (
+          <StockAdjuster
+            variantId={variant.id}
+            current={variant.stockQuantity}
+            onAdjust={actions.adjustStock}
+          />
+        )}
       />
     </div>
   );
