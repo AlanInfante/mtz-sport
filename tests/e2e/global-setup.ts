@@ -24,6 +24,7 @@ export default async function globalSetup() {
     // Rows the admin e2e flows create (and leave behind) are cleaned up here.
     await client`delete from product where slug like 'e2e-%'`;
     await client`delete from blog_post where slug like 'e2e-%'`;
+    await client`delete from testimonial where customer_name like 'Cliente E2E%'`;
     const e2eOrders = client`select id from "order" where customer_name like 'Cliente E2E%' or customer_name = 'Ana Prueba'`;
     await client`delete from reservation where order_id in (${e2eOrders})`;
     await client`delete from order_line where order_id in (${e2eOrders})`;

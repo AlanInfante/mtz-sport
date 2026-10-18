@@ -691,7 +691,7 @@
       "src/components/storefront/TestimonialSection.tsx",
       "tests/e2e/whatsapp-and-testimonials.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T15",

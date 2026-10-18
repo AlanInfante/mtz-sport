@@ -3,10 +3,12 @@ import Link from "next/link";
 import { Carousel } from "@/components/storefront/Carousel";
 import { ComboCard } from "@/components/storefront/ComboCard";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { TestimonialSection } from "@/components/storefront/TestimonialSection";
 import { buttonVariants } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/site";
 import { getActiveBanners } from "@/server/banners/queries";
 import { getCategories, getNewProducts, getPublishedCombos } from "@/server/catalog/queries";
+import { getPublishedTestimonials } from "@/server/testimonials/queries";
 
 export function generateMetadata(): Metadata {
   return {
@@ -46,11 +48,12 @@ function Section({
 }
 
 export default async function HomePage() {
-  const [banners, featuredCombos, newProducts, categories] = await Promise.all([
+  const [banners, featuredCombos, newProducts, categories, testimonials] = await Promise.all([
     getActiveBanners(),
     getPublishedCombos(true),
     getNewProducts(8),
     getCategories(),
+    getPublishedTestimonials(),
   ]);
 
   return (
@@ -119,6 +122,8 @@ export default async function HomePage() {
           </ul>
         </Section>
       ) : null}
+
+      <TestimonialSection testimonials={testimonials} />
     </main>
   );
 }
