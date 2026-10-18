@@ -546,7 +546,7 @@
       "src/server/banners/mutations.ts",
       "tests/integration/admin-banners.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T9",
