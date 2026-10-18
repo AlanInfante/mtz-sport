@@ -7,14 +7,14 @@ import { Label } from "@/components/ui/label";
 import type { Result } from "@/lib/result";
 
 export function StockAdjuster({
-  variantId,
+  itemId,
   current,
   onAdjust,
 }: {
-  variantId: string;
+  itemId: string;
   current: number;
   onAdjust: (
-    variantId: string,
+    itemId: string,
     newQuantity: number,
     reason?: string,
   ) => Promise<Result<{ previous: number; next: number }>>;
@@ -44,7 +44,7 @@ export function StockAdjuster({
         }
         setError(null);
         startTransition(async () => {
-          const result = await onAdjust(variantId, quantity, String(data.get("reason") ?? ""));
+          const result = await onAdjust(itemId, quantity, String(data.get("reason") ?? ""));
           if (!result.ok) {
             setError(result.error.message);
             return;
@@ -54,9 +54,9 @@ export function StockAdjuster({
       }}
     >
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`stock-qty-${variantId}`}>Stock real ahora</Label>
+        <Label htmlFor={`stock-qty-${itemId}`}>Stock real ahora</Label>
         <Input
-          id={`stock-qty-${variantId}`}
+          id={`stock-qty-${itemId}`}
           name="quantity"
           type="number"
           min={0}
@@ -66,8 +66,8 @@ export function StockAdjuster({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`stock-reason-${variantId}`}>Motivo (opcional)</Label>
-        <Input id={`stock-reason-${variantId}`} name="reason" placeholder="Conteo, ingreso…" />
+        <Label htmlFor={`stock-reason-${itemId}`}>Motivo (opcional)</Label>
+        <Input id={`stock-reason-${itemId}`} name="reason" placeholder="Conteo, ingreso…" />
       </div>
       <Button type="submit" size="sm" disabled={pending}>
         Guardar stock

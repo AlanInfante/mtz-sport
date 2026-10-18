@@ -77,7 +77,7 @@ export function ProductEditor({
         onDelete={actions.deleteVariant}
         renderStock={(variant) => (
           <StockAdjuster
-            variantId={variant.id}
+            itemId={variant.id}
             current={variant.stockQuantity}
             onAdjust={actions.adjustStock}
           />
