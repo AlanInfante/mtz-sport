@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,10 +11,13 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "MTZ Sport",
-  description: "Suplementos deportivos con entrega local en Castelar, Zona Oeste.",
-};
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: "MTZ Sport", template: "%s | MTZ Sport" },
+    description: "Suplementos deportivos con entrega local en Castelar, Zona Oeste.",
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

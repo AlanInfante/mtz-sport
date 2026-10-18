@@ -298,7 +298,8 @@
       "tests/e2e/catalog-seo.spec.ts",
       "src/components/storefront/ProductCard.tsx"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "LCP: Playwright gate runs a CDP-throttled mobile profile (Pixel 5, 4x CPU, 1.6Mbps/150ms; measured ~1.0s). Real Lighthouse 13.5 on localhost: devtools-throttled LCP 1.9-2.0s (<2.5s OK); default lantern-simulated LCP 2.5-2.7s (borderline, framework JS baseline); perf 94-96, SEO/a11y/best-practices 100. Lighthouse CI itself is not wired."
   },
   {
     "id": "E1-T13",

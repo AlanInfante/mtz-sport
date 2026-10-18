@@ -1,5 +1,7 @@
 // Seed script — standalone (`pnpm db:seed`), so it loads .env itself. Idempotent: every row is
 // keyed by its slug/sku and inserted with ON CONFLICT DO NOTHING, so re-running changes nothing.
+
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema.ts";
@@ -221,10 +223,17 @@ export async function seedDatabase(db: Db): Promise<void> {
         description: p.description,
         isNew: p.isNew ?? false,
         isPublished: true,
-        seoTitle: `${p.name} | MTZ Sport`,
+        primaryImageUrl: `/products/${p.category}.webp`,
+        seoTitle: p.name,
         seoDescription: p.description.slice(0, 155),
       })
-      .onConflictDoNothing({ target: schema.product.slug });
+      // Re-seeding never overwrites edits, but it does fill a missing image.
+      .onConflictDoUpdate({
+        target: schema.product.slug,
+        set: {
+          primaryImageUrl: sql`coalesce(${schema.product.primaryImageUrl}, excluded.primary_image_url)`,
+        },
+      });
   }
   const productRows = await db.select().from(schema.product);
   const productId = new Map(productRows.map((p) => [p.slug, p.id]));
@@ -259,11 +268,16 @@ export async function seedDatabase(db: Db): Promise<void> {
         stockQuantity: c.stock,
         isPublished: true,
         isFeatured: c.isFeatured,
-        seoTitle: `${c.name} | MTZ Sport`,
+        primaryImageUrl: "/products/combos.webp",
+        seoTitle: c.name,
         seoDescription: `${c.name}: llevá todo junto y ahorrá.`,
       })
       .onConflictDoNothing({ target: schema.combo.slug })
       .returning({ id: schema.combo.id });
+    await db
+      .update(schema.combo)
+      .set({ primaryImageUrl: "/products/combos.webp" })
+      .where(sql`${schema.combo.slug} = ${c.slug} and ${schema.combo.primaryImageUrl} is null`);
     const created = inserted[0];
     if (!created) continue; // combo already seeded, so are its items
     await db.insert(schema.comboItem).values(
@@ -282,7 +296,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   ]);
   if (banners.length === 0) {
     await db.insert(schema.banner).values({
-      imageUrl: "/banners/hero-placeholder.png",
+      imageUrl: "/banners/hero-placeholder.webp",
       headline: "Suplementos para entrenar en serio",
       subtext: "Entrega en Castelar y Zona Oeste, o retirá en el local.",
       ctaText: "Ver productos",
@@ -313,7 +327,7 @@ export async function seedDatabase(db: Db): Promise<void> {
         "",
         "El momento del día importa menos que la constancia: tomala todos los días.",
       ].join("\n"),
-      seoTitle: "Cómo tomar creatina | MTZ Sport",
+      seoTitle: "Cómo tomar creatina",
       seoDescription: "Dosis, momento y mitos de la creatina monohidratada, explicado simple.",
       publishedAt: new Date("2026-01-15T12:00:00Z"),
     });
