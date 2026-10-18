@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { cart, cartLine, order, orderLine, payment, reservation } from "@/db/schema";
+import { cartLine, order, orderLine, payment, reservation } from "@/db/schema";
 import { fail, ok } from "@/lib/result";
 import { type CheckoutData, checkoutInputSchema } from "@/lib/schemas/checkout";
 import { findCartByToken, getCartTotals } from "@/server/cart/cart";
 import { createPreference } from "./mercadopago.ts";
-import { releaseReservation, reserveStock, type Tx } from "./reservation.ts";
+import { commitReservation, releaseReservation, reserveStock, type Tx } from "./reservation.ts";
 
 // Order placement. The order is a frozen snapshot (names and unit prices copied into order_line)
 // built from the cart as the DATABASE sees it right now; nothing price-like is accepted from the
@@ -23,7 +23,14 @@ function newPublicToken() {
 export type PlacedOrder = { orderId: string; publicToken: string };
 
 type Prepared =
-  | { kind: "ok"; placed: PlacedOrder; expiresAt: Date; totalCents: number; currency: string }
+  | {
+      kind: "ok";
+      placed: PlacedOrder;
+      cartId: string;
+      expiresAt: Date;
+      totalCents: number;
+      currency: string;
+    }
   | { kind: "error"; code: string; message: string };
 
 /** Creates the order, its lines, its payment row and the stock reservations — all or nothing. */
@@ -108,6 +115,7 @@ async function createPendingOrder(cartToken: string | null, data: CheckoutData):
       return {
         kind: "ok",
         placed: { orderId: created.id, publicToken: created.publicToken },
+        cartId: theCart.id,
         expiresAt: firstReservation?.expiresAt ?? new Date(Date.now() + 15 * 60_000),
         totalCents: view.totalCents,
         currency: view.currency,
@@ -226,8 +234,28 @@ export async function placeOrder(input: unknown) {
     }
   }
 
-  // Cash path is added in E2-T4.
-  return fail("not_supported", "Ese método de pago todavía no está disponible.");
+  // Cash: there is no online payment moment to anchor the hold to, so the stock is committed right
+  // away. The order stays pending_payment at the full list price (no automatic discount — any cash
+  // discount is a manual WhatsApp conversation) until the operator marks it paid.
+  await getDb().transaction(async (tx) => {
+    const open = await tx
+      .select({ id: reservation.id })
+      .from(reservation)
+      .where(
+        and(
+          eq(reservation.orderId, prepared.placed.orderId),
+          isNull(reservation.releasedAt),
+          isNull(reservation.committedAt),
+        ),
+      );
+    for (const row of open) await commitReservation(tx, row.id);
+    await tx.delete(cartLine).where(eq(cartLine.cartId, prepared.cartId));
+  });
+  return ok({
+    redirectUrl: `/checkout/exito?token=${prepared.placed.publicToken}`,
+    orderId: prepared.placed.orderId,
+    publicToken: prepared.placed.publicToken,
+  });
 }
 
 export async function getOrderByPublicToken(token: string) {
@@ -235,10 +263,4 @@ export async function getOrderByPublicToken(token: string) {
   if (!found) return null;
   const lines = await getDb().select().from(orderLine).where(eq(orderLine.orderId, found.id));
   return { order: found, lines };
-}
-
-// Clears the lines of a cart once its order is settled (paid online or confirmed as cash).
-export async function clearCart(cartId: string) {
-  await getDb().delete(cartLine).where(eq(cartLine.cartId, cartId));
-  await getDb().update(cart).set({ updatedAt: new Date() }).where(eq(cart.id, cartId));
 }

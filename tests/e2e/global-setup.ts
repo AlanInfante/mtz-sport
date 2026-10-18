@@ -18,6 +18,9 @@ export default async function globalSetup() {
   try {
     const db = drizzle(client, { schema });
     await seedDatabase(db);
+    // Checkout tests really consume stock; top up the variants they buy so reruns stay green.
+    await client`update variant set stock_quantity = 50, stock_reserved = 0
+                  where sku in ('SHK-600-LIM', 'SHK-600-NEG', 'CAF-200-90', 'BETA-200', 'CRE-MONO-300')`;
     await db
       .insert(schema.adminUser)
       .values({ id: E2E_ADMIN.id, email: E2E_ADMIN.email, name: "E2E Admin" })

@@ -450,7 +450,7 @@
       "tests/integration/cash-checkout.test.ts",
       "tests/e2e/checkout-cash-flow.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T5",
