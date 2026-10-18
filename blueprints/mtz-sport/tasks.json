@@ -668,7 +668,7 @@
       "src/components/storefront/FloatingWhatsAppButton.tsx",
       "tests/unit/whatsapp-link.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T14",
