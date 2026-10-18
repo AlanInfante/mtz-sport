@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { getEnv } from "@/lib/env";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -16,6 +17,8 @@ export function generateMetadata(): Metadata {
     metadataBase: new URL(siteUrl()),
     title: { default: "MTZ Sport", template: "%s | MTZ Sport" },
     description: "Suplementos deportivos con entrega local en Castelar, Zona Oeste.",
+    // Google Search Console ownership: <meta name="google-site-verification" content="…">.
+    verification: { google: getEnv().GOOGLE_SITE_VERIFICATION },
   };
 }
 

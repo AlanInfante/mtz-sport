@@ -18,6 +18,11 @@ const schema = z.object({
   // Step 7 (checkout, payments, cron)
   MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1),
   CRON_SECRET: z.string().min(16, "CRON_SECRET must be at least 16 characters"),
+  // Step 10 (Search Console + GA4)
+  GOOGLE_SITE_VERIFICATION: z.string().min(1),
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: z
+    .string()
+    .regex(/^G-[A-Z0-9]+$/, "expected a GA4 id like G-XXXXXXXXXX"),
 });
 
 export type Env = z.infer<typeof schema>;

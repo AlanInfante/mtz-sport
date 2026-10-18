@@ -642,7 +642,8 @@
       "src/app/layout.tsx",
       "tests/integration/gsc-ga4-head.test.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "GSC/GA4 wired from env placeholders; real verification token / GA4 measurement id still needed (placeholder values in .env.example)."
   },
   {
     "id": "E2-T13",
