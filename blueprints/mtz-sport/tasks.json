@@ -373,7 +373,7 @@
       "app/api/cron/release-reservations/route.ts",
       "tests/integration/reservation-concurrency.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T2",

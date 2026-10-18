@@ -15,6 +15,9 @@ const schema = z.object({
   // Step 5 (public catalog / SEO) and step 11 (WhatsApp)
   NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_WHATSAPP_NUMBER: z.string().regex(/^\d{8,15}$/, "digits only, with country code"),
+  // Step 7 (checkout, payments, cron)
+  MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1),
+  CRON_SECRET: z.string().min(16, "CRON_SECRET must be at least 16 characters"),
 });
 
 export type Env = z.infer<typeof schema>;
