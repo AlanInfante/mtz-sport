@@ -423,7 +423,8 @@
       "tests/integration/mercadopago-webhook.test.ts",
       "tests/fixtures/mercadopago-webhook-payment-approved.json"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "Signed webhook replayed against a mocked mercadopago SDK (Payment.get); no live Mercado Pago call."
   },
   {
     "id": "E2-T4",

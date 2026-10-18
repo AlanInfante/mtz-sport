@@ -145,7 +145,7 @@ async function cancelPendingOrdersForCart(tx: Tx, cartId: string) {
 }
 
 /** Cancels an unpaid order and gives its held stock back. Idempotent. */
-async function cancelOrderInTx(tx: Tx, orderId: string, note: string) {
+export async function cancelOrderInTx(tx: Tx, orderId: string, note: string) {
   const open = await tx
     .select({ id: reservation.id })
     .from(reservation)
