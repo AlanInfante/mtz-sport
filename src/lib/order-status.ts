@@ -42,3 +42,36 @@ export const PAYMENT_METHOD_LABEL = {
   mercadopago: "Mercado Pago",
   cash: "Efectivo",
 } as const;
+
+// ---------------------------------------------------------------------------------------------
+// Fulfilment state machine: only adjacent transitions are valid.
+//   pending_payment -> paid -> preparing -> (ready | out_for_delivery) -> delivered
+// and `cancelled` is reachable from every state before `delivered`.
+// ---------------------------------------------------------------------------------------------
+
+export type FulfillmentMode = "pickup" | "local_delivery";
+
+/** The statuses an order may move to next, given where it is and how it is delivered. */
+export function nextStatuses(status: OrderStatus, mode: FulfillmentMode): OrderStatus[] {
+  switch (status) {
+    case "pending_payment":
+      return ["paid", "cancelled"];
+    case "paid":
+      return ["preparing", "cancelled"];
+    case "preparing":
+      return [mode === "pickup" ? "ready" : "out_for_delivery", "cancelled"];
+    case "ready":
+    case "out_for_delivery":
+      return ["delivered", "cancelled"];
+    case "delivered":
+    case "cancelled":
+      return [];
+  }
+}
+
+export function canTransition(from: OrderStatus, to: OrderStatus, mode: FulfillmentMode): boolean {
+  return nextStatuses(from, mode).includes(to);
+}
+
+/** Orders per page in the admin list (offset pagination: it is a small, numbered, internal list). */
+export const ORDERS_PAGE_SIZE = 20;

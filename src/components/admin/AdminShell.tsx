@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 const NAV = [
   { href: "/admin", label: "Inicio" },
   { href: "/admin/categorias", label: "Categorías" },
+  { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/productos", label: "Productos" },
 ];
 

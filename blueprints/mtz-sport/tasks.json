@@ -475,7 +475,7 @@
       "src/server/orders/fulfillment.ts",
       "tests/integration/order-fulfillment.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T6",
