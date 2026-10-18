@@ -175,7 +175,7 @@
       "src/server/catalog/mutations.ts",
       "tests/integration/admin-categories.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T8",
