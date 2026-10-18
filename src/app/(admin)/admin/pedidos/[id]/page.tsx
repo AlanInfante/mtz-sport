@@ -5,14 +5,16 @@ import { z } from "zod";
 import { OrderStatusControls } from "@/components/admin/OrderStatusControls";
 import { OrderSummary } from "@/components/storefront/OrderSummary";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   FULFILLMENT_LABEL,
   isOrderStatus,
   ORDER_STATUS_LABEL,
   PAYMENT_METHOD_LABEL,
 } from "@/lib/order-status";
-import { changeOrderStatus } from "@/server/orders/fulfillment";
+import { changeOrderStatus, markCashOrderPaid } from "@/server/orders/fulfillment";
 import { getOrderForAdmin } from "@/server/orders/queries";
+import { receiptAvailable } from "@/server/orders/receipt";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -97,7 +99,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               paymentMethod={method}
               hasCommittedStock={hasCommittedStock}
               changeStatus={changeOrderStatus}
+              markCashPaid={markCashOrderPaid}
             />
+            {receiptAvailable(order.status) ? (
+              <Link
+                href={`/admin/pedidos/${order.id}/comprobante`}
+                className={`${buttonVariants({ variant: "outline" })} mt-3`}
+              >
+                Ver comprobante
+              </Link>
+            ) : null}
           </section>
 
           <section aria-labelledby="historial">

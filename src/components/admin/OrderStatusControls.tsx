@@ -31,6 +31,7 @@ export function OrderStatusControls({
   paymentMethod,
   hasCommittedStock,
   changeStatus,
+  markCashPaid,
 }: {
   orderId: string;
   status: OrderStatus;
@@ -38,6 +39,7 @@ export function OrderStatusControls({
   paymentMethod: "mercadopago" | "cash";
   hasCommittedStock: boolean;
   changeStatus: ChangeStatus;
+  markCashPaid: (orderId: string) => Promise<Result<unknown>>;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [restock, setRestock] = useState(true);
@@ -60,6 +62,14 @@ export function OrderStatusControls({
     });
   };
 
+  const markPaid = () => {
+    setError(null);
+    startTransition(async () => {
+      const result = await markCashPaid(orderId);
+      if (!result.ok) setError(result.error.message);
+    });
+  };
+
   if (options.length === 0) {
     return <p className="text-fg-muted">Este pedido ya está cerrado: no admite más cambios.</p>;
   }
@@ -72,6 +82,11 @@ export function OrderStatusControls({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
+        {status === "pending_payment" && paymentMethod === "cash" ? (
+          <Button disabled={pending} onClick={markPaid}>
+            Marcar pagado
+          </Button>
+        ) : null}
         {advance.map((next) => (
           <Button key={next} disabled={pending} onClick={() => run(next)}>
             {ADVANCE_LABEL[next] ?? ORDER_STATUS_LABEL[next]}

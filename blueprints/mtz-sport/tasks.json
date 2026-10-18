@@ -498,7 +498,8 @@
       "src/server/orders/receipt.ts",
       "tests/integration/receipt-generation.test.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "Static catalog pages regenerate stale-while-revalidate after updateTag/revalidateTag: first request right after an admin edit may still return the old HTML, the next has the change (verified experimentally)."
   },
   {
     "id": "E2-T7",

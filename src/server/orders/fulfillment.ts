@@ -165,3 +165,60 @@ export async function changeOrderStatus(
     }
   });
 }
+
+/**
+ * Confirms that a cash order was actually paid (the buyer handed over the money). Only cash orders
+ * qualify: online payments are confirmed by the verified Mercado Pago webhook, never by a click.
+ */
+export async function markCashOrderPaid(orderId: string) {
+  return withAdmin(async (admin) => {
+    const parsedId = idSchema.safeParse(orderId);
+    if (!parsedId.success) return fail("validation", "Pedido inválido");
+
+    const outcome = await getDb().transaction(async (tx) => {
+      const [current] = await tx
+        .select()
+        .from(order)
+        .where(eq(order.id, parsedId.data))
+        .for("update");
+      if (!current) return { kind: "not_found" as const };
+      if (current.paymentMethod !== "cash") return { kind: "not_cash" as const };
+      if (current.status !== "pending_payment") {
+        return { kind: "not_pending" as const, status: current.status };
+      }
+
+      await tx
+        .update(order)
+        .set({ status: "paid", updatedAt: new Date() })
+        .where(eq(order.id, current.id));
+      await tx
+        .update(payment)
+        .set({ status: "cash_received", updatedAt: new Date() })
+        .where(and(eq(payment.orderId, current.id), eq(payment.provider, "cash")));
+      await writeAuditLog(
+        {
+          actorId: admin.id,
+          action: "order.marked_paid_cash",
+          targetType: "order",
+          targetId: current.id,
+          metadata: { previousStatus: current.status, totalCents: current.totalCents },
+        },
+        tx,
+      );
+      return { kind: "ok" as const };
+    });
+
+    switch (outcome.kind) {
+      case "not_found":
+        return fail("not_found", "El pedido no existe.");
+      case "not_cash":
+        return fail("not_cash", "Solo los pedidos en efectivo se marcan como pagados a mano.");
+      case "not_pending":
+        return fail("not_pending", "Este pedido ya no está pendiente de pago.");
+      case "ok":
+        revalidatePath("/admin/pedidos");
+        revalidatePath(`/admin/pedidos/${parsedId.data}`);
+        return ok({ status: "paid" as const });
+    }
+  });
+}

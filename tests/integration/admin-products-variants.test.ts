@@ -7,7 +7,11 @@ import { clearRequestState } from "../support/cookie-jar.ts";
 import { resetDb, testDb, testSql } from "../support/db.ts";
 
 vi.mock("next/headers", () => import("../support/mock-next-headers.ts"));
-vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidateTag: vi.fn(),
+  updateTag: vi.fn(),
+  revalidatePath: vi.fn(),
+}));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   connection: async () => {},
