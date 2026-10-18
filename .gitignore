@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Env files — real values never committed
+.env
+.env.*.local
+
+# Exceptions — these MUST be tracked despite the patterns above (see blueprint.md §10,
+# "Files that must be committed"). Order matters: negations apply because they come after the
+# broad pattern they override, and because this file lands before Bootstrap's first commit.
+!.env.example
+
+# Test / coverage artifacts
+coverage/
+playwright-report/
+test-results/
+
+# OS / editor noise
+.DS_Store
+*.local
+.next/types
+*.tsbuildinfo
+next-env.d.ts
+.vercel

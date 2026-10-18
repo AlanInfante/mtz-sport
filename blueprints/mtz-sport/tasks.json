@@ -1,0 +1,567 @@
+[
+  {
+    "id": "E1-T1",
+    "title": "Scaffold Next.js project and pin toolchain",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": [],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm install --frozen-lockfile` runs on the scaffolded project THE SYSTEM SHALL exit 0 without modifying the lockfile.",
+      "WHEN `pnpm typecheck` runs THE SYSTEM SHALL exit 0 with TypeScript pinned to exactly 5.9.3.",
+      "WHEN `pnpm lint` runs against the scaffold-generated `src/app/globals.css` THE SYSTEM SHALL exit 0 (requires `css.parser.tailwindDirectives: true` set before this first run)."
+    ],
+    "verify": [
+      "pnpm install --frozen-lockfile",
+      "pnpm typecheck",
+      "pnpm lint"
+    ],
+    "checkpoint": "step-01a-scaffold-toolchain",
+    "files": ["package.json", "tsconfig.json", "biome.json", ".nvmrc", "pnpm-workspace.yaml"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T2",
+    "title": "Add health endpoint and Mercado Pago sandbox smoke test",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm build` completes and the server starts THEN a request to `GET /api/health` THE SYSTEM SHALL respond 200 with `{ \"ok\": true }`, having executed a real `select 1` against the database.",
+      "WHEN `scripts/check-mp-sandbox.ts` runs with a valid sandbox `MERCADOPAGO_ACCESS_TOKEN` THE SYSTEM SHALL create a $1 test Preference, read it back by id, and exit 0.",
+      "WHEN `MERCADOPAGO_ACCESS_TOKEN` is unset at boot THE SYSTEM SHALL fail startup naming that variable, never serve traffic with payments silently broken."
+    ],
+    "verify": [
+      "pnpm build",
+      "pnpm exec tsx --env-file=.env scripts/check-mp-sandbox.ts"
+    ],
+    "checkpoint": "step-01-scaffold",
+    "files": ["app/api/health/route.ts", "scripts/check-mp-sandbox.ts", "src/lib/env.ts", ".github/workflows/ci.yml"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T3",
+    "title": "Write Drizzle schema and generate first migration",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm db:generate` runs against `src/db/schema.ts` THE SYSTEM SHALL emit a migration file under `drizzle/` covering all 18 tables (category, product, variant, combo, combo_item, customer, cart, cart_line, order, order_line, payment, payment_event, reservation, admin_user, banner, testimonial, blog_post, audit_log).",
+      "WHEN `pnpm db:migrate` runs against an empty database THE SYSTEM SHALL create all 18 tables and exit 0.",
+      "WHEN `pnpm db:migrate` runs a second time on the same database THE SYSTEM SHALL exit 0 and apply no additional changes."
+    ],
+    "verify": [
+      "pnpm test:db:up",
+      "pnpm db:generate",
+      "pnpm db:migrate",
+      "pnpm db:migrate"
+    ],
+    "checkpoint": "step-02a-schema-migration",
+    "files": ["src/db/schema.ts", "drizzle.config.ts", "src/db/client.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T4",
+    "title": "Write seed script and schema-constraints integration test",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `pnpm db:seed` runs THE SYSTEM SHALL insert at least 12 products with at least one variant each, at least 2 combos with their combo_item rows, at least 1 banner, at least 1 published testimonial, and at least 1 published blog post.",
+      "WHEN a `cart_line` is inserted with both `variant_id` and `combo_id` null (or both non-null) THE SYSTEM SHALL reject the write via `chk_cart_line_exactly_one_item`.",
+      "WHEN `stock_reserved` is set above `stock_quantity` on a `variant` row THE SYSTEM SHALL reject the write via `chk_variant_reserved_lte_stock`."
+    ],
+    "verify": [
+      "pnpm db:seed",
+      "pnpm test tests/integration/schema-constraints.test.ts"
+    ],
+    "checkpoint": "step-02-db-schema",
+    "files": ["src/db/seed.ts", "tests/integration/schema-constraints.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T5",
+    "title": "Wire Supabase Auth session accessor",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T4"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `getAdminSession()` is called with a valid Supabase cookie session and a matching `admin_user` row THE SYSTEM SHALL return the actor's id and email.",
+      "WHEN `getAdminSession()` is called with a valid Supabase session but no matching `admin_user` row THE SYSTEM SHALL return null, never assume admin from session alone.",
+      "WHEN `requireAdmin()` is called with no session THE SYSTEM SHALL throw a typed error `{ ok: false, error: { code: 'unauthorized' } }`."
+    ],
+    "verify": [
+      "pnpm test tests/integration/auth-guard.test.ts"
+    ],
+    "checkpoint": "step-03a-auth-wiring",
+    "files": ["src/server/auth/session.ts", "src/server/auth/guard.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T6",
+    "title": "Add admin login page, route guard layout and proxy redirect",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T5"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN an anonymous request hits any `/admin/*` route except `/admin/login` THE SYSTEM SHALL redirect to `/admin/login?next=<original route>`.",
+      "WHEN valid credentials are submitted at `/admin/login` THE SYSTEM SHALL create a session and redirect to the `next` route.",
+      "WHEN invalid credentials are submitted THE SYSTEM SHALL show an error without revealing whether the email exists."
+    ],
+    "verify": [
+      "pnpm test:e2e tests/e2e/admin-login.spec.ts",
+      "pnpm typecheck",
+      "pnpm lint"
+    ],
+    "checkpoint": "step-03-admin-auth",
+    "files": ["app/(admin)/admin/login/page.tsx", "app/(admin)/admin/layout.tsx", "src/proxy.ts", "tests/e2e/admin-login.spec.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T7",
+    "title": "Admin CRUD for categories",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T6"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the operator submits the category form with a valid name and slug THE SYSTEM SHALL create the category and show it in the list without a manual page reload.",
+      "WHEN the category mutation is called without an admin session THE SYSTEM SHALL return `{ ok: false, error: { code: 'unauthorized' } }` and write no row."
+    ],
+    "verify": [
+      "pnpm test tests/integration/admin-categories.test.ts"
+    ],
+    "checkpoint": "step-04a-categories",
+    "files": ["app/(admin)/admin/categorias/page.tsx", "src/server/catalog/mutations.ts", "tests/integration/admin-categories.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T8",
+    "title": "Admin CRUD for products and variants",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T7"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the operator publishes a product with zero variants THE SYSTEM SHALL reject publication with a clear message naming the missing variant.",
+      "WHEN the operator publishes a product with at least one variant THE SYSTEM SHALL mark it published and invalidate the catalog cache via `revalidateTag(\"catalog\")`.",
+      "WHEN the operator creates a variant with a duplicate SKU THE SYSTEM SHALL reject the write at the database unique constraint, surfaced as a typed error."
+    ],
+    "verify": [
+      "pnpm test tests/integration/admin-products-variants.test.ts"
+    ],
+    "checkpoint": "step-04b-products-variants",
+    "files": ["app/(admin)/admin/productos/page.tsx", "app/(admin)/admin/productos/[id]/page.tsx", "src/server/catalog/mutations.ts", "tests/integration/admin-products-variants.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T9",
+    "title": "Admin stock adjustment with audit logging",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T8"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the operator adjusts a variant's stock quantity THE SYSTEM SHALL write an `audit_log` row with `action = 'variant.stock_adjusted'`, the real `actor_id`, and the old and new values in `metadata`.",
+      "WHEN the stock adjustment would make `stock_reserved` exceed `stock_quantity` THE SYSTEM SHALL reject the adjustment with a typed error naming the conflict."
+    ],
+    "verify": [
+      "pnpm test tests/integration/admin-stock-audit.test.ts",
+      "pnpm typecheck"
+    ],
+    "checkpoint": "step-04-admin-catalog",
+    "files": ["src/server/audit/log.ts", "src/server/catalog/mutations.ts", "tests/integration/admin-stock-audit.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T10",
+    "title": "Server-rendered PLP (products and combos listing)",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T4"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `GET /productos` is requested with JavaScript disabled THE SYSTEM SHALL render the published product list with real prices in the server HTML.",
+      "WHEN a category has no published products THE SYSTEM SHALL render an empty state with a WhatsApp inquiry link, never a blank table.",
+      "WHEN `GET /productos/[categorySlug]` is requested for a non-existent slug THE SYSTEM SHALL respond 404."
+    ],
+    "verify": [
+      "pnpm build",
+      "pnpm test tests/integration/plp-ssr.test.ts"
+    ],
+    "checkpoint": "step-05a-plp",
+    "files": ["app/(storefront)/productos/page.tsx", "app/(storefront)/productos/[categorySlug]/page.tsx", "app/(storefront)/combos/page.tsx", "src/server/catalog/queries.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T11",
+    "title": "Server-rendered PDP with JSON-LD Product/Offer",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T10"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `GET /producto/[slug]` is requested with JavaScript disabled THE SYSTEM SHALL render the real price and availability in the server HTML.",
+      "WHEN the `<script type=\"application/ld+json\">` block of a published PDP is parsed THE SYSTEM SHALL contain a `Product` object with `offers.price`, `offers.priceCurrency = \"ARS\"`, and `offers.availability` consistent with real stock.",
+      "WHEN a PDP is requested for a slug that does not exist THE SYSTEM SHALL respond 404, never an unhandled exception."
+    ],
+    "verify": [
+      "pnpm test tests/integration/pdp-structured-data.test.ts"
+    ],
+    "checkpoint": "step-05b-pdp-jsonld",
+    "files": ["app/(storefront)/producto/[slug]/page.tsx", "app/(storefront)/combo/[slug]/page.tsx", "src/lib/seo.ts", "tests/integration/pdp-structured-data.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T12",
+    "title": "Core Web Vitals budget and image optimization pass on catalog pages",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T11"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN Lighthouse CI runs against a seeded PDP on a simulated mobile profile THE SYSTEM SHALL report LCP under 2.5 seconds.",
+      "WHEN a catalog image is rendered THE SYSTEM SHALL use `next/image` with explicit responsive sizes, never a bare `<img>` tag."
+    ],
+    "verify": [
+      "pnpm test:e2e tests/e2e/catalog-seo.spec.ts"
+    ],
+    "checkpoint": "step-05-catalog-seo",
+    "files": ["tests/e2e/catalog-seo.spec.ts", "src/components/storefront/ProductCard.tsx"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T13",
+    "title": "Server-authoritative cart actions",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T12"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN a valid add-to-cart request is submitted THE SYSTEM SHALL create or update the cart_line and return a total recalculated from the database.",
+      "WHEN a tampered request supplies a different unit price than the real variant/combo price THE SYSTEM SHALL ignore it and return the real total.",
+      "WHEN the `mtz_cart` cookie is missing or its cart has expired THE SYSTEM SHALL create a new cart rather than failing."
+    ],
+    "verify": [
+      "pnpm test tests/integration/cart-server-authoritative.test.ts"
+    ],
+    "checkpoint": "step-06a-cart-actions",
+    "files": ["src/server/cart/cart.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T14",
+    "title": "Cart page and drawer UI",
+    "epic": "01-fundacion-backoffice-catalogo",
+    "dependencies": ["E1-T13"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the last line is removed from the cart THE SYSTEM SHALL show the empty state with a \"View catalog\" button.",
+      "WHEN the cart drawer opens THE SYSTEM SHALL list every current line with its real recalculated total, never a cached client-side price."
+    ],
+    "verify": [
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm test:e2e tests/e2e/cart-drawer.spec.ts"
+    ],
+    "checkpoint": "step-06-cart",
+    "files": ["app/(storefront)/carrito/page.tsx", "src/components/storefront/CartDrawer.tsx", "tests/e2e/cart-drawer.spec.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T1",
+    "title": "Atomic stock reservation with TTL",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E1-T9", "E1-T14"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN two concurrent checkouts compete for the last available unit of a variant THE SYSTEM SHALL grant exactly one success and one out-of-stock result.",
+      "WHEN a reservation is created THE SYSTEM SHALL set `expires_at` 15 minutes ahead and increment `stock_reserved` atomically in the same statement that checks availability.",
+      "WHEN `GET /api/cron/release-reservations` runs and finds an expired, uncommitted reservation THE SYSTEM SHALL release it, decrement `stock_reserved`, and return 200 with the count released.",
+      "WHEN the same cron endpoint is called without a valid `CRON_SECRET` bearer token THE SYSTEM SHALL respond 401 and perform no work."
+    ],
+    "verify": [
+      "pnpm test tests/integration/reservation-concurrency.test.ts",
+      "test \"$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/cron/release-reservations)\" = 401"
+    ],
+    "checkpoint": "step-07a-reservation",
+    "files": ["src/server/checkout/reservation.ts", "app/api/cron/release-reservations/route.ts", "tests/integration/reservation-concurrency.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T2",
+    "title": "Mercado Pago Preference creation and checkout redirect",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the checkout Server Action runs for an order with `payment_method = 'mercadopago'` THE SYSTEM SHALL create a Preference with `items`, `back_urls`, and `notification_url`, and return its `init_point` URL.",
+      "WHEN the Preference creation call fails THE SYSTEM SHALL return a typed error that the checkout UI renders as \"could not reach Mercado Pago, try again or pay cash\"."
+    ],
+    "verify": [
+      "pnpm test tests/integration/mercadopago-preference.test.ts"
+    ],
+    "checkpoint": "step-07b-mp-preference",
+    "files": ["src/server/checkout/mercadopago.ts", "src/server/checkout/order.ts", "tests/integration/mercadopago-preference.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T3",
+    "title": "Mercado Pago webhook: signature verification, idempotency, refetch-on-webhook",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `POST /api/webhooks/mercadopago` receives a payload with an invalid `x-signature` THE SYSTEM SHALL respond 400 and write zero rows to `payment_event`.",
+      "WHEN the same `provider_event_id` is delivered twice THE SYSTEM SHALL respond 200 both times and leave exactly one `payment_event` row and the `payment` row count unchanged on the second delivery.",
+      "WHEN the webhook receives a notification for an approved payment THE SYSTEM SHALL fetch the real payment by id from the Mercado Pago API before writing `payment.status`, never trusting the webhook body's status field directly.",
+      "WHEN the refetched status is `approved` THE SYSTEM SHALL commit the associated reservation (set `committed_at`, decrement real `stock_quantity` and `stock_reserved`) and set `order.status = 'paid'`."
+    ],
+    "verify": [
+      "pnpm test tests/integration/mercadopago-webhook.test.ts",
+      "test \"$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:3000/api/webhooks/mercadopago -H 'x-signature: ts=0,v1=deadbeef' -d '{}')\" = 400"
+    ],
+    "checkpoint": "step-07c-mp-webhook",
+    "files": ["app/api/webhooks/mercadopago/route.ts", "tests/integration/mercadopago-webhook.test.ts", "tests/fixtures/mercadopago-webhook-payment-approved.json"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T4",
+    "title": "Cash payment path and checkout UI",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the \"cash\" payment flag is chosen at checkout THE SYSTEM SHALL create the order in `pending_payment` at full list price with `payment_method = 'cash'`, applying no automatic discount.",
+      "WHEN an order is created via the cash path THE SYSTEM SHALL commit its reservation immediately (there is no online payment moment to anchor it to), decrementing real stock.",
+      "WHEN checkout completes by either path THE SYSTEM SHALL redirect to `/checkout/exito` showing the order's `public_token` link."
+    ],
+    "verify": [
+      "pnpm test tests/integration/cash-checkout.test.ts",
+      "pnpm test:e2e tests/e2e/checkout-cash-flow.spec.ts"
+    ],
+    "checkpoint": "step-07-checkout-payments",
+    "files": ["app/(storefront)/checkout/page.tsx", "app/(storefront)/checkout/exito/page.tsx", "tests/integration/cash-checkout.test.ts", "tests/e2e/checkout-cash-flow.spec.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T5",
+    "title": "Admin order list and detail with status transitions",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T4"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the operator attempts to move an order directly from `pending_payment` to `delivered` THE SYSTEM SHALL reject the transition.",
+      "WHEN an order moves to `cancelled` from any state before `delivered` THE SYSTEM SHALL release any uncommitted reservation tied to it.",
+      "WHEN the admin order list is requested THE SYSTEM SHALL paginate by offset with a documented page size, filterable by status."
+    ],
+    "verify": [
+      "pnpm test tests/integration/order-fulfillment.test.ts"
+    ],
+    "checkpoint": "step-08a-order-admin-ui",
+    "files": ["app/(admin)/admin/pedidos/page.tsx", "app/(admin)/admin/pedidos/[id]/page.tsx", "src/server/orders/fulfillment.ts", "tests/integration/order-fulfillment.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T6",
+    "title": "Mark cash order paid and generate internal receipt",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T5"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the operator marks a cash order as paid THE SYSTEM SHALL set its status to `paid`, write an `audit_log` row with `action = 'order.marked_paid_cash'`, and enable the receipt button.",
+      "WHEN a receipt is generated for an order THE SYSTEM SHALL use the frozen `order_line` name and price snapshot, never the current catalog price."
+    ],
+    "verify": [
+      "pnpm test tests/integration/receipt-generation.test.ts",
+      "pnpm typecheck"
+    ],
+    "checkpoint": "step-08-fulfillment",
+    "files": ["src/server/orders/receipt.ts", "tests/integration/receipt-generation.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T7",
+    "title": "Admin CRUD for combos and combo_item",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E1-T9"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the operator creates a combo with two combo_item rows pointing at existing variants THE SYSTEM SHALL show \"includes: {quantity_label}\" on the combo PDP without touching those variants' stock.",
+      "WHEN a combo's own `stock_quantity` reaches 0 THE SYSTEM SHALL hide its buy button and show \"out of stock\", leaving component variant stock untouched."
+    ],
+    "verify": [
+      "pnpm test tests/integration/admin-combos.test.ts"
+    ],
+    "checkpoint": "step-09a-combos-admin",
+    "files": ["app/(admin)/admin/combos/page.tsx", "app/(admin)/admin/combos/[id]/page.tsx", "src/server/combos/mutations.ts", "tests/integration/admin-combos.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T8",
+    "title": "Admin CRUD for banners",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T7"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN a banner's `active_to` timestamp is in the past THE SYSTEM SHALL stop showing it in the homepage carousel without the operator manually deactivating it.",
+      "WHEN the operator creates a banner with sort_order 0 THE SYSTEM SHALL place it first in the carousel."
+    ],
+    "verify": [
+      "pnpm test tests/integration/admin-banners.test.ts"
+    ],
+    "checkpoint": "step-09b-banners-admin",
+    "files": ["app/(admin)/admin/banners/page.tsx", "src/server/banners/mutations.ts", "tests/integration/admin-banners.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T9",
+    "title": "Homepage merchandising sections (featured, combos, new arrivals)",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T8"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN at least one combo has `is_featured = true` THE SYSTEM SHALL render the \"Combos más vendidos\" homepage section; when none do, the section SHALL NOT render an empty placeholder.",
+      "WHEN at least one product has `is_new = true` THE SYSTEM SHALL render it in the \"Nuevos\" homepage section with the badge visible."
+    ],
+    "verify": [
+      "pnpm test:e2e tests/e2e/homepage-merchandising.spec.ts"
+    ],
+    "checkpoint": "step-09-combos-merchandising",
+    "files": ["app/(storefront)/page.tsx", "src/components/storefront/Carousel.tsx", "tests/e2e/homepage-merchandising.spec.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T10",
+    "title": "Admin CRUD for blog posts (Markdown + preview)",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E1-T12"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the operator saves a post with `published_at` set THE SYSTEM SHALL show it in the public `/blog` listing; a draft (`published_at` null) SHALL NOT appear there.",
+      "WHEN the operator types Markdown in the body textarea THE SYSTEM SHALL render a live preview without requiring a page reload."
+    ],
+    "verify": [
+      "pnpm test tests/integration/admin-blog.test.ts"
+    ],
+    "checkpoint": "step-10a-blog-admin",
+    "files": ["app/(admin)/admin/blog/page.tsx", "app/(admin)/admin/blog/[id]/page.tsx", "src/server/blog/mutations.ts", "tests/integration/admin-blog.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T11",
+    "title": "Public blog routes, sitemap.xml and robots.txt",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T10"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `GET /sitemap.xml` is requested THE SYSTEM SHALL list every published product, combo, and blog post with an absolute canonical URL built from `NEXT_PUBLIC_SITE_URL`.",
+      "WHEN `GET /robots.txt` is requested THE SYSTEM SHALL allow crawling of the public storefront and disallow `/admin/` and `/api/`."
+    ],
+    "verify": [
+      "pnpm build",
+      "pnpm test tests/integration/blog-and-sitemap.test.ts"
+    ],
+    "checkpoint": "step-10b-sitemap-robots",
+    "files": ["app/(storefront)/blog/page.tsx", "app/(storefront)/blog/[slug]/page.tsx", "app/(storefront)/sitemap.ts", "app/(storefront)/robots.ts", "tests/integration/blog-and-sitemap.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T12",
+    "title": "Google Search Console verification and GA4 wiring",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T11"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the `<head>` of any public page is inspected THE SYSTEM SHALL contain the Google Search Console verification meta tag built from `GOOGLE_SITE_VERIFICATION`.",
+      "WHEN the `<head>` of any public page is inspected THE SYSTEM SHALL contain the GA4 script built from `NEXT_PUBLIC_GA_MEASUREMENT_ID`, loaded without blocking initial render."
+    ],
+    "verify": [
+      "pnpm test tests/integration/gsc-ga4-head.test.ts"
+    ],
+    "checkpoint": "step-10-content-seo",
+    "files": ["src/app/layout.tsx", "tests/integration/gsc-ga4-head.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T13",
+    "title": "WhatsApp floating button and per-item deep link",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E1-T12", "E2-T9"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the floating WhatsApp button is clicked from any public page THE SYSTEM SHALL open a `wa.me/<NEXT_PUBLIC_WHATSAPP_NUMBER>` link with a generic greeting message.",
+      "WHEN \"Consultar por WhatsApp\" is clicked from a product PDP THE SYSTEM SHALL open a `wa.me` link whose prefilled message includes that product's real name.",
+      "WHEN the same button is clicked from a combo PDP THE SYSTEM SHALL include the combo's real name, not generic text."
+    ],
+    "verify": [
+      "pnpm test tests/unit/whatsapp-link.test.ts"
+    ],
+    "checkpoint": "step-11a-whatsapp",
+    "files": ["src/lib/whatsapp.ts", "src/components/storefront/FloatingWhatsAppButton.tsx", "tests/unit/whatsapp-link.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T14",
+    "title": "Admin CRUD for testimonials and homepage trust section",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T13"],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN the operator publishes a testimonial THE SYSTEM SHALL show it in the homepage trust section ordered by `sort_order`.",
+      "WHEN a testimonial is not published THE SYSTEM SHALL NOT appear in the public homepage."
+    ],
+    "verify": [
+      "pnpm test:e2e tests/e2e/whatsapp-and-testimonials.spec.ts"
+    ],
+    "checkpoint": "step-11-whatsapp-testimonials",
+    "files": ["app/(admin)/admin/testimonios/page.tsx", "src/components/storefront/TestimonialSection.tsx", "tests/e2e/whatsapp-and-testimonials.spec.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T15",
+    "title": "Structured logging and Sentry error tracking",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T4", "E2-T6"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN a request passes through any Server Action or Route Handler THE SYSTEM SHALL log a JSON object containing `request_id`, `event`, and `duration_ms` — never a free-text sentence.",
+      "WHEN a deliberate exception is thrown in a release-configured build THE SYSTEM SHALL capture it in Sentry with `release` equal to the build SHA, verified by reading the event back from Sentry's API by event id."
+    ],
+    "verify": [
+      "pnpm test tests/integration/structured-logging.test.ts"
+    ],
+    "checkpoint": "step-12a-logging-errors",
+    "files": ["src/server/observability/logger.ts", "tests/integration/structured-logging.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T16",
+    "title": "Nightly payment reconciliation cron",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T15"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `GET /api/cron/reconcile-payments` runs over seeded data with no discrepancies THE SYSTEM SHALL report zero mismatches.",
+      "WHEN a seeded paid order's `payment` row is deleted and the cron runs again THE SYSTEM SHALL report exactly one mismatch for that order.",
+      "WHEN the endpoint is called without a valid `CRON_SECRET` bearer token THE SYSTEM SHALL respond 401 and perform no work."
+    ],
+    "verify": [
+      "pnpm test tests/integration/reconciliation.test.ts",
+      "test \"$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/cron/reconcile-payments)\" = 401"
+    ],
+    "checkpoint": "step-12b-reconciliation-cron",
+    "files": ["src/server/observability/reconciliation.ts", "app/api/cron/reconcile-payments/route.ts", "vercel.json", "tests/integration/reconciliation.test.ts"],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T17",
+    "title": "Pre-launch checklist documented in CLAUDE.md",
+    "epic": "02-comercio-contenido-lanzamiento",
+    "dependencies": ["E2-T16"],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN `workspace/CLAUDE.md` is read THE SYSTEM SHALL contain a pre-launch checklist naming: GSC/GA4 verified from their own dashboards, Mercado Pago credentials switched from sandbox to production, and every production environment variable set in Vercel.",
+      "WHEN the full test and build gate runs THE SYSTEM SHALL exit 0 end to end (`pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm build`)."
+    ],
+    "verify": [
+      "grep -q 'Antes de lanzar' CLAUDE.md",
+      "pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    ],
+    "checkpoint": "step-12-observability-launch",
+    "files": ["CLAUDE.md"],
+    "status": "pending"
+  }
+]

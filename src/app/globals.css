@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* MTZ Sport design tokens — primitive layer, never referenced directly by components. */
+@theme {
+  --color-charcoal-950: #15151b;
+  --color-charcoal-800: #22222b;
+  --color-lime-400: #d6ff3f;
+  --color-offwhite-50: #f7f7f3;
+  --color-slate-600: #4b4b57;
+
+  /* Semantic layer, light (default) */
+  --color-primary: var(--color-lime-400);
+  --color-primary-fg: var(--color-charcoal-950);
+  --color-background: var(--color-offwhite-50);
+  --color-surface: #ffffff;
+  --color-border: #e5e5e0;
+  --color-fg: var(--color-charcoal-950);
+  --color-fg-muted: var(--color-slate-600);
+  --color-destructive: #c8242f;
+  --color-success: #15803d;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --spacing-0_5: 0.25rem;
+  --radius-input: 0.5rem;
+  --radius-card: 1rem;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+/* Dark mode — redefines ONLY the semantic layer. No manual toggle in v1: follows the OS
+   preference exclusively (see blueprint §7, Decision #7). Elevated surfaces are lighter, never
+   darker, than the page background; text is never pure white. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--color-charcoal-950);
+    --color-surface: var(--color-charcoal-800);
+    --color-border: #33333d;
+    --color-fg: #edede8;
+    --color-fg-muted: #9a9aa5;
+    --color-destructive: #ff6b6b;
+    --color-success: #4ade80;
+  }
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
