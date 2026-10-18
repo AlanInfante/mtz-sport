@@ -200,7 +200,7 @@
       "src/server/catalog/mutations.ts",
       "tests/integration/admin-products-variants.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T9",
