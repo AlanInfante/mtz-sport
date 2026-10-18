@@ -396,7 +396,8 @@
       "src/server/checkout/order.ts",
       "tests/integration/mercadopago-preference.test.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "Preference request/response verified against a mocked mercadopago SDK; no live sandbox call (no real token available)."
   },
   {
     "id": "E2-T3",
