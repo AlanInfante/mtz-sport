@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 /* MTZ Sport design tokens — primitive layer, never referenced directly by components. */
 @theme {
@@ -19,11 +23,33 @@
   --color-destructive: #c8242f;
   --color-success: #15803d;
 
+  /* shadcn semantic aliases -> MTZ semantic layer (components keep their stock class names) */
+  --color-foreground: var(--color-fg);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-fg);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-fg);
+  --color-primary-foreground: var(--color-primary-fg);
+  --color-secondary: var(--color-border);
+  --color-secondary-foreground: var(--color-fg);
+  --color-muted: var(--color-border);
+  --color-muted-foreground: var(--color-fg-muted);
+  --color-accent: var(--color-border);
+  --color-accent-foreground: var(--color-fg);
+  --color-input: var(--color-border);
+  --color-ring: var(--color-fg-muted);
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
 
   --spacing-0_5: 0.25rem;
   --radius-input: 0.5rem;
   --radius-card: 1rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1rem;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
@@ -48,4 +74,10 @@ body {
   background-color: var(--color-background);
   color: var(--color-fg);
   font-family: var(--font-sans);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
 }
