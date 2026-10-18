@@ -619,7 +619,8 @@
       "app/(storefront)/robots.ts",
       "tests/integration/blog-and-sitemap.test.ts"
     ],
-    "status": "pending"
+    "status": "done",
+    "notes": "robots.ts lives at src/app/robots.ts (not under (storefront)): Next did not register robots.txt from inside the route group (sitemap.ts works in the group)."
   },
   {
     "id": "E2-T12",

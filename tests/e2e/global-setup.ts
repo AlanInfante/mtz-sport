@@ -23,6 +23,7 @@ export default async function globalSetup() {
                   where sku in ('SHK-600-LIM', 'SHK-600-NEG', 'CAF-200-90', 'BETA-200', 'CRE-MONO-300')`;
     // Rows the admin e2e flows create (and leave behind) are cleaned up here.
     await client`delete from product where slug like 'e2e-%'`;
+    await client`delete from blog_post where slug like 'e2e-%'`;
     const e2eOrders = client`select id from "order" where customer_name like 'Cliente E2E%' or customer_name = 'Ana Prueba'`;
     await client`delete from reservation where order_id in (${e2eOrders})`;
     await client`delete from order_line where order_id in (${e2eOrders})`;
