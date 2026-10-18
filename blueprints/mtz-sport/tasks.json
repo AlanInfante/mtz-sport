@@ -346,7 +346,7 @@
       "src/components/storefront/CartDrawer.tsx",
       "tests/e2e/cart-drawer.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T1",
