@@ -4,6 +4,7 @@ import { z } from "zod";
 // build step named in blueprint §10 ("Requerida desde el paso"); later tasks extend the schema
 // below as their step is reached, so an early checkout never fails on a variable it does not use.
 const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // Step 1
   DATABASE_URL: z.string().min(1),
   MERCADOPAGO_ACCESS_TOKEN: z.string().min(1),
