@@ -101,7 +101,7 @@
       "src/db/seed.ts",
       "tests/integration/schema-constraints.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T5",
