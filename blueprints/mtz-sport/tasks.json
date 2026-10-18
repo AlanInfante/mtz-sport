@@ -124,7 +124,7 @@
       "src/server/auth/session.ts",
       "src/server/auth/guard.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T6",
