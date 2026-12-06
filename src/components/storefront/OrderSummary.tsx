@@ -20,9 +20,9 @@ export function OrderSummary({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <ul className="divide-y rounded-lg border">
+      <ul className="flex flex-col gap-2">
         {lines.map((line) => (
-          <li key={line.id} className="flex justify-between gap-4 px-4 py-3">
+          <li key={line.id} className="flex justify-between gap-4 rounded-input bg-card px-4 py-3">
             <span>
               {line.nameSnapshot}
               <span className="block text-sm text-fg-muted">

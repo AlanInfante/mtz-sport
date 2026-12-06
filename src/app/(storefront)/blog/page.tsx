@@ -32,7 +32,7 @@ export default async function BlogPage() {
             <li key={post.id} className="flex">
               <Link
                 href={`/blog/${post.slug}`}
-                className="flex w-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md"
+                className="flex w-full flex-col overflow-hidden rounded-card bg-card transition-colors hover:bg-inverse hover:text-on-inverse"
               >
                 {post.coverImageUrl ? (
                   <div className="relative aspect-video w-full bg-muted">

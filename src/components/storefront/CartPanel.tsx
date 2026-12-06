@@ -53,9 +53,9 @@ export function CartPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col divide-y">
+      <ul className="flex flex-col gap-2">
         {view.lines.map((line) => (
-          <li key={line.id} className="flex gap-3 py-4">
+          <li key={line.id} className="flex gap-3 rounded-input bg-card p-3">
             <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
               {line.imageUrl ? (
                 <Image src={line.imageUrl} alt="" fill sizes="80px" className="object-cover" />
@@ -121,7 +121,7 @@ export function CartPanel({
         </p>
       ) : null}
 
-      <div className="flex items-center justify-between border-t pt-4 text-lg">
+      <div className="flex items-center justify-between rounded-input bg-inverse px-4 py-3 text-lg text-on-inverse">
         <span className="font-semibold">Total</span>
         <span className="text-2xl font-extrabold" data-testid="cart-total">
           {formatMoney(view.totalCents, view.currency)}

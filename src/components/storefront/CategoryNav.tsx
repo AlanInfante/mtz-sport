@@ -38,7 +38,7 @@ export function CategoryNav({
 
 function chip(active: boolean) {
   return [
-    "rounded-full border px-4 py-1.5 text-sm font-medium",
-    active ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted",
+    "rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+    active ? "bg-primary text-primary-fg" : "bg-card hover:bg-inverse hover:text-on-inverse",
   ].join(" ");
 }

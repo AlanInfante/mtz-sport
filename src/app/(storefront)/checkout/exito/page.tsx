@@ -47,7 +47,7 @@ async function SuccessContent({ searchParams }: { searchParams: Promise<{ token?
             : "¡Tu pago fue acreditado! Ya estamos preparando tu pedido."}
       </p>
       <OrderSummary lines={lines} totalCents={order.totalCents} currency={order.currency} />
-      <div className="rounded-lg border bg-card p-4 text-sm">
+      <div className="rounded-card bg-card p-6">
         <p className="mb-1 font-semibold">Seguí tu pedido en cualquier momento con este link:</p>
         <Link href={orderPath} className="break-all underline" data-testid="order-link">
           {absoluteUrl(orderPath)}

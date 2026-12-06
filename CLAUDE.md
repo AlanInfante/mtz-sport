@@ -97,7 +97,8 @@ only — no manual toggle in v1 (see blueprint §7 for why).
 
 | Role | Value | Used for |
 |---|---|---|
-| Primary | `#D6FF3F` | Primary buttons, focus ring, energy accents |
+| Primary | `#D71F2B` (logo red; text on it `#FFFFFF`) | Primary buttons, focus ring, accents |
+| Inverse | `#15151B` light / `#0C0C10` dark | Header, hero, combos band, footer (logo black) |
 | Background | `#F7F7F3` light / `#15151B` dark | Page background |
 | Surface | `#FFFFFF` light / `#22222B` dark | Cards, panels |
 | Border | `#E5E5E0` light / `#33333D` dark | Dividers, inputs |

@@ -63,7 +63,8 @@ describe("homepage merchandising", () => {
   it("falls back to a static hero when there are no active banners, and shows the carousel otherwise", async () => {
     await testDb.delete(banner);
     const fallback = await render();
-    expect(fallback).toContain("Suplementos para entrenar en serio");
+    // The headline highlights part of itself in a <span>; compare the text a reader gets.
+    expect(fallback.replace(/<[^>]+>/g, "")).toContain("Suplementos para entrenar en serio");
     expect(fallback).not.toContain('aria-roledescription="carrusel"');
 
     await testDb.insert(banner).values({

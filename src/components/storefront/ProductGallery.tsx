@@ -15,7 +15,7 @@ export function ProductGallery({ name, images }: { name: string; images: string[
       <div
         role="img"
         aria-label={name}
-        className="flex aspect-square w-full items-center justify-center rounded-xl bg-muted text-fg-muted"
+        className="flex aspect-square w-full items-center justify-center rounded-card bg-muted text-fg-muted"
       >
         Sin foto
       </div>
@@ -24,7 +24,7 @@ export function ProductGallery({ name, images }: { name: string; images: string[
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-square w-full overflow-hidden rounded-card bg-muted">
         <Image src={current} alt={name} fill sizes={MAIN_SIZES} priority className="object-cover" />
       </div>
       {images.length > 1 ? (
@@ -36,7 +36,7 @@ export function ProductGallery({ name, images }: { name: string; images: string[
                 onClick={() => setIndex(position)}
                 aria-label={`Ver foto ${position + 1} de ${images.length}`}
                 aria-current={position === index}
-                className="relative block size-16 overflow-hidden rounded-lg border aria-[current=true]:border-fg"
+                className="relative block size-16 overflow-hidden rounded-lg opacity-60 transition-opacity aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-primary"
               >
                 <Image src={src} alt="" fill sizes="64px" className="object-cover" />
               </button>

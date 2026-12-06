@@ -26,3 +26,6 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Design-skill working files (inspector screenshots and reports)
+.taste-skill/

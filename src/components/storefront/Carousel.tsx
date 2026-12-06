@@ -64,7 +64,7 @@ export function Carousel({ slides }: { slides: HeroSlide[] }) {
         <CarouselContent>
           {slides.map((slide, index) => (
             <CarouselItem key={slide.id}>
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-muted sm:aspect-hero">
+              <div className="relative aspect-video w-full overflow-hidden rounded-card bg-muted sm:aspect-hero">
                 <Image
                   src={slide.imageUrl}
                   alt=""
@@ -73,9 +73,9 @@ export function Carousel({ slides }: { slides: HeroSlide[] }) {
                   priority={index === 0}
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-overlay/70 via-overlay/30 to-transparent" />
+                <div className="absolute inset-0 bg-overlay/55" />
                 <div className="absolute inset-0 flex flex-col items-start justify-center gap-3 p-6 text-on-overlay sm:p-12">
-                  <h2 className="max-w-xl text-3xl font-extrabold leading-tight sm:text-5xl">
+                  <h2 className="max-w-xl text-3xl leading-tight font-extrabold tracking-tight uppercase sm:text-5xl">
                     {slide.headline}
                   </h2>
                   {slide.subtext ? (

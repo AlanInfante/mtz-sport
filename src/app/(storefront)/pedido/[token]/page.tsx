@@ -69,7 +69,7 @@ async function OrderContent({ params }: { params: Promise<{ token: string }> }) 
         <OrderSummary lines={lines} totalCents={order.totalCents} currency={order.currency} />
       </section>
 
-      <section aria-labelledby="entrega" className="rounded-lg border bg-card p-4 text-sm">
+      <section aria-labelledby="entrega" className="rounded-card bg-card p-6">
         <h2 id="entrega" className="mb-2 font-semibold">
           Entrega y pago
         </h2>

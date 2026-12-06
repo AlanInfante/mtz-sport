@@ -96,7 +96,7 @@ export default async function BlogPostPage({ params }: Props) {
           </p>
         </header>
         {post.coverImageUrl ? (
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-muted">
+          <div className="relative aspect-video w-full overflow-hidden rounded-card bg-muted">
             <Image
               src={post.coverImageUrl}
               alt=""

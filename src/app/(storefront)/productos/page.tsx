@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CatalogHeader } from "@/components/storefront/CatalogHeader";
 import { CategoryNav } from "@/components/storefront/CategoryNav";
 import { EmptyCatalog } from "@/components/storefront/EmptyCatalog";
 import { ProductCard } from "@/components/storefront/ProductCard";
@@ -27,8 +28,11 @@ export default async function ProductsPage() {
   const whatsappHref = buildWhatsAppLink(getEnv().NEXT_PUBLIC_WHATSAPP_NUMBER, GENERIC_GREETING);
 
   return (
-    <main className="flex flex-col gap-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">Suplementos deportivos</h1>
+    <main className="flex flex-col gap-8">
+      <CatalogHeader
+        title="Suplementos deportivos"
+        description="Creatina, proteínas, pre-entrenos y accesorios. Elegí, pagá con Mercado Pago o en efectivo, y lo retirás o te lo llevamos en Zona Oeste."
+      />
       <CategoryNav categories={categories} />
       {products.length === 0 ? (
         <EmptyCatalog message="Todavía no hay productos publicados." whatsappHref={whatsappHref} />

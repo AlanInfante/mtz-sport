@@ -58,28 +58,37 @@ export function ProductCard({
   priority?: boolean;
 }) {
   return (
-    <li className="flex">
+    <li className="reveal flex">
       <Link
         href={`/producto/${product.slug}`}
-        className="group flex w-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md"
+        className="group flex w-full flex-col overflow-hidden rounded-card bg-card"
       >
         <div className="relative aspect-square w-full overflow-hidden bg-muted">
-          <CatalogImage src={product.primaryImageUrl} alt={product.name} priority={priority} />
+          <div className="relative size-full transition-transform duration-500 group-hover:scale-105">
+            <CatalogImage src={product.primaryImageUrl} alt={product.name} priority={priority} />
+          </div>
           {product.isNew ? (
-            <Badge className="absolute left-3 top-3 bg-primary text-primary-foreground">
+            <Badge className="absolute left-3 top-3 h-auto bg-primary px-3 py-1 text-sm font-bold text-primary-fg uppercase">
               Nuevo
             </Badge>
           ) : null}
         </div>
         <div className="flex flex-1 flex-col gap-1 p-4">
-          {product.brand ? <p className="text-xs text-fg-muted">{product.brand}</p> : null}
-          <h3 className="font-semibold leading-snug">{product.name}</h3>
-          <p className="mt-auto pt-2 text-lg font-extrabold">
+          {product.brand ? (
+            <p className="text-sm font-semibold text-fg-muted">{product.brand}</p>
+          ) : null}
+          <h3 className="text-lg font-bold leading-snug">{product.name}</h3>
+          <p className="mt-auto pt-3 text-2xl font-extrabold tracking-tight">
             <span className="text-sm font-normal text-fg-muted">Desde </span>
             {formatMoney(product.minPriceCents, product.currency)}
           </p>
-          {product.inStock ? null : <p className="text-sm text-destructive">Sin stock</p>}
+          {product.inStock ? null : (
+            <p className="text-sm font-semibold text-destructive">Sin stock</p>
+          )}
         </div>
+        <span className="bg-inverse py-3 text-center text-sm font-bold text-on-inverse uppercase transition-colors group-hover:bg-primary group-hover:text-primary-fg">
+          {product.inStock ? "Ver producto" : "Consultar"}
+        </span>
       </Link>
     </li>
   );

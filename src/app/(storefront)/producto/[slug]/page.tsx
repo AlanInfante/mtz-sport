@@ -110,8 +110,13 @@ export default async function ProductPage({ params }: Props) {
 
         <div className="flex flex-col gap-6">
           <div>
-            {product.brand ? <p className="text-sm text-fg-muted">{product.brand}</p> : null}
-            <h1 className="text-4xl font-extrabold tracking-tight">{product.name}</h1>
+            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+              {product.name}
+            </h1>
+            <p className="mt-2 text-lg">
+              {product.categoryName}
+              {product.brand ? ` · ${product.brand}` : ""}
+            </p>
           </div>
 
           <PurchasePanel
@@ -130,20 +135,23 @@ export default async function ProductPage({ params }: Props) {
 
           {product.description ? (
             <section aria-labelledby="descripcion">
-              <h2 id="descripcion" className="mb-2 text-xl font-semibold">
+              <h2 id="descripcion" className="mb-2 text-2xl font-extrabold">
                 Descripción
               </h2>
-              <p className="whitespace-pre-line text-fg-muted">{product.description}</p>
+              <p className="text-lg whitespace-pre-line">{product.description}</p>
             </section>
           ) : null}
 
           <section aria-labelledby="presentaciones">
-            <h2 id="presentaciones" className="mb-2 text-xl font-semibold">
+            <h2 id="presentaciones" className="mb-2 text-2xl font-extrabold">
               Presentaciones y precios
             </h2>
-            <ul className="divide-y rounded-lg border">
+            <ul className="flex flex-col gap-2">
               {variants.map((variant) => (
-                <li key={variant.id} className="flex justify-between gap-4 px-4 py-3">
+                <li
+                  key={variant.id}
+                  className="flex justify-between gap-4 rounded-input bg-card px-4 py-3"
+                >
                   <span>
                     {variant.optionLabel}
                     <span className="block text-sm text-fg-muted">
@@ -158,11 +166,14 @@ export default async function ProductPage({ params }: Props) {
             </ul>
           </section>
 
-          <section aria-labelledby="entrega" className="rounded-lg border bg-card p-4 text-sm">
-            <h2 id="entrega" className="mb-1 font-semibold">
-              Entrega
+          <section
+            aria-labelledby="entrega"
+            className="rounded-card bg-inverse p-6 text-on-inverse"
+          >
+            <h2 id="entrega" className="mb-2 text-xl font-extrabold">
+              Entrega en Castelar y Zona Oeste
             </h2>
-            <p className="text-fg-muted">
+            <p>
               Entregamos en Castelar y Zona Oeste, o podés retirar en el local. Pagás con Mercado
               Pago o en efectivo.
             </p>

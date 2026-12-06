@@ -40,10 +40,14 @@ export function PurchasePanel({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-4xl font-extrabold">
+        <p className="text-5xl font-extrabold tracking-tight">
           {formatMoney(selected.priceCents, selected.currency)}
         </p>
-        <p className={selected.available > 0 ? "text-success" : "font-semibold text-destructive"}>
+        <p
+          className={
+            selected.available > 0 ? "font-semibold text-success" : "font-semibold text-destructive"
+          }
+        >
           {availabilityLabel(selected.available)}
         </p>
       </div>
@@ -55,7 +59,7 @@ export function PurchasePanel({
             {variants.map((variant) => (
               <label
                 key={variant.id}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 has-[:checked]:border-fg has-[:checked]:bg-muted has-[:focus-visible]:ring-2"
+                className="flex cursor-pointer items-center gap-2 rounded-input bg-card px-4 py-3 font-semibold transition-colors has-checked:bg-inverse has-checked:text-on-inverse has-focus-visible:ring-3 has-focus-visible:ring-ring"
               >
                 <input
                   type="radio"
@@ -67,7 +71,7 @@ export function PurchasePanel({
                 />
                 <span>{variant.label}</span>
                 {variant.available <= 0 ? (
-                  <span className="text-xs text-destructive">(sin stock)</span>
+                  <span className="text-sm text-destructive">(sin stock)</span>
                 ) : null}
               </label>
             ))}

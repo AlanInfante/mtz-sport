@@ -297,10 +297,10 @@ export async function seedDatabase(db: Db): Promise<void> {
   if (banners.length === 0) {
     await db.insert(schema.banner).values({
       imageUrl: "/banners/hero-placeholder.webp",
-      headline: "Suplementos para entrenar en serio",
-      subtext: "Entrega en Castelar y Zona Oeste, o retirá en el local.",
-      ctaText: "Ver productos",
-      ctaLink: "/productos",
+      headline: "Armá tu combo y ahorrá",
+      subtext: "Creatina, proteína y accesorios juntos, a mejor precio que por separado.",
+      ctaText: "Ver combos",
+      ctaLink: "/combos",
       sortOrder: 0,
     });
   }

@@ -56,12 +56,12 @@ export function CartDrawer({
     >
       <SheetTrigger asChild>
         <Button
-          variant="outline"
+          className="h-10 gap-2 bg-inverse-raised px-4 font-semibold text-on-inverse hover:bg-primary hover:text-primary-fg"
           aria-label={view ? `Abrir carrito (${view.itemCount} productos)` : "Abrir carrito"}
         >
           Carrito
           <span
-            className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground"
+            className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-on-inverse px-1.5 text-xs font-bold text-inverse"
             data-testid="cart-count"
           >
             {view?.itemCount ?? " "}

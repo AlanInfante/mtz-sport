@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CatalogHeader } from "@/components/storefront/CatalogHeader";
 import { CategoryNav } from "@/components/storefront/CategoryNav";
 import { ComboCard } from "@/components/storefront/ComboCard";
 import { EmptyCatalog } from "@/components/storefront/EmptyCatalog";
@@ -30,8 +31,11 @@ export default async function CombosPage() {
   );
 
   return (
-    <main className="flex flex-col gap-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">Combos</h1>
+    <main className="flex flex-col gap-8">
+      <CatalogHeader
+        title="Combos"
+        description="Productos que se usan juntos, armados de antemano y más baratos que comprándolos por separado."
+      />
       <CategoryNav categories={categories} />
       {combos.length === 0 ? (
         <EmptyCatalog message="Todavía no hay combos publicados." whatsappHref={whatsappHref} />

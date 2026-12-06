@@ -62,7 +62,7 @@ function Choice({
   register: ReturnType<typeof useForm<FormValues>>["register"];
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 has-[:checked]:border-fg has-[:checked]:bg-muted">
+    <label className="flex cursor-pointer items-start gap-3 rounded-input bg-card p-4 transition-colors has-checked:bg-inverse has-checked:text-on-inverse">
       <input type="radio" value={value} className="mt-1" {...register(name)} />
       <span>
         <span className="block font-semibold">{title}</span>
@@ -216,7 +216,10 @@ export function CheckoutForm({
       </Field>
 
       {serverError ? (
-        <div role="alert" className="rounded-lg border border-destructive p-4 text-destructive">
+        <div
+          role="alert"
+          className="rounded-input bg-destructive/10 p-4 font-semibold text-destructive"
+        >
           <p>{serverError}</p>
         </div>
       ) : null}

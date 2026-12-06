@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { CatalogHeader } from "@/components/storefront/CatalogHeader";
 import { CategoryNav } from "@/components/storefront/CategoryNav";
 import { EmptyCatalog } from "@/components/storefront/EmptyCatalog";
 import { ProductCard } from "@/components/storefront/ProductCard";
@@ -48,8 +49,11 @@ export default async function CategoryPage({ params }: Props) {
   );
 
   return (
-    <main className="flex flex-col gap-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">{category.name}</h1>
+    <main className="flex flex-col gap-8">
+      <CatalogHeader
+        title={category.name}
+        description={`Todo lo que tenemos en ${category.name.toLowerCase()}, con entrega en Castelar y Zona Oeste o retiro en el local.`}
+      />
       <CategoryNav categories={categories} activeSlug={category.slug} />
       {products.length === 0 ? (
         <EmptyCatalog

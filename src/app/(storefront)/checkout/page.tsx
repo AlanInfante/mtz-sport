@@ -40,7 +40,10 @@ async function CheckoutContent() {
     <div className="grid gap-10 lg:grid-cols-checkout">
       <div className="flex flex-col gap-4">
         {blocked ? (
-          <div role="alert" className="rounded-lg border border-destructive p-4 text-destructive">
+          <div
+            role="alert"
+            className="rounded-input bg-destructive/10 p-4 font-semibold text-destructive"
+          >
             Algunos productos de tu carrito ya no están disponibles.{" "}
             <Link href="/carrito" className="underline">
               Revisá tu carrito
@@ -55,7 +58,7 @@ async function CheckoutContent() {
         />
       </div>
 
-      <aside aria-labelledby="resumen" className="h-fit rounded-xl border bg-card p-6">
+      <aside aria-labelledby="resumen" className="h-fit rounded-card bg-card p-6">
         <h2 id="resumen" className="mb-4 text-xl font-semibold">
           Tu pedido
         </h2>
@@ -74,7 +77,7 @@ async function CheckoutContent() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 flex justify-between border-t pt-4 text-lg">
+        <p className="mt-4 flex justify-between rounded-input bg-inverse px-4 py-3 text-lg text-on-inverse">
           <span className="font-semibold">Total</span>
           <span className="text-2xl font-extrabold">
             {formatMoney(view.totalCents, view.currency)}

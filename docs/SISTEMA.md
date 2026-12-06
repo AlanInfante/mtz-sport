@@ -120,8 +120,12 @@ un token.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `primary` | `#D6FF3F` | `#D6FF3F` | botones primarios, badges, acentos |
-| `primary-fg` | `#15151B` | `#15151B` | texto sobre `primary` |
+| `primary` | `#D71F2B` | `#D71F2B` | rojo del logo: botones primarios, badges, foco |
+| `primary-fg` | `#FFFFFF` | `#FFFFFF` | texto sobre `primary` (5.1:1) |
+| `primary-text` | `#D71F2B` | `#FF5C66` | rojo usado como texto (links, acentos de título) |
+| `inverse` / `on-inverse` | `#15151B` / `#F7F7F3` | `#0C0C10` / `#F7F7F3` | bandas negras: header, hero, combos, footer |
+| `on-inverse-muted` | `#B4B4BE` | igual | texto secundario sobre bandas negras |
+| `inverse-raised` | `#22222B` | igual | botones y barra de categorías sobre bandas negras |
 | `background` | `#F7F7F3` | `#15151B` | fondo de página |
 | `surface` / `card` | `#FFFFFF` | `#22222B` | tarjetas, paneles |
 | `border` | `#E5E5E0` | `#33333D` | divisores, bordes de input |
@@ -137,6 +141,13 @@ un token.
 - Contraste mínimo: 4.5:1 texto normal, 3:1 texto grande y bordes de componentes. Foco siempre
   visible.
 
+### Marca
+
+Logo en `public/brand/mtz-sports-logo.png` (pesa rusa negra, "MTZ" rojo, "sports" blanco, fondo
+transparente). Los colores de la paleta salen de ese logo. Las fotos de `public/mundo/` son de
+Wikimedia Commons con licencia abierta; su crédito está en el footer
+(`src/components/storefront/StorefrontFooter.tsx`).
+
 ### Tipografía
 
 Una sola familia: **Inter** (auto-hospedada con `next/font`). Display/h1/h2 en peso 800; h3 y
@@ -146,16 +157,21 @@ etiquetas en 600; cuerpo en 400.
 
 - Escala de espaciado base 4px: `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`.
 - Radios: `8px` inputs y botones, `16px` tarjetas, `full` badges y avatares.
-- Sombras: `shadow-sm` y `shadow-md` (suaves); los bordes hacen el resto del trabajo visual.
+- Sin sombras ni bordes de 1px en el storefront: los bloques se separan por relleno (`bg-card`,
+  `bg-inverse`) y espacio.
 - Ancho máximo de contenido: `1280px` (`max-w-7xl`).
 - Formas de layout con nombre: `aspect-hero` (5:2), `grid-cols-checkout` (formulario + resumen de
-  24rem), `grid-cols-label-value` (etiqueta + valor).
+  24rem), `grid-cols-label-value` (etiqueta + valor), `grid-cols-hero` (7fr + 5fr).
+- `bleed`: una banda a todo el ancho dentro de la columna centrada (el layout es un contenedor
+  `@container`, así que mide el ancho real sin la barra de scroll).
 - Objetivos táctiles de al menos 24×24px.
 
 ### Movimiento
 
-150–200ms para hover y foco; 250ms para el drawer del carrito y los modales. Todo respeta
-`prefers-reduced-motion` (el carrusel del hero no hace autoplay).
+150–200ms para hover y foco; 250ms para el drawer del carrito y los modales. La barra de anuncios
+corre en loop (`animate-marquee`), el hero entra con `animate-rise` y las secciones suben al entrar
+en pantalla (`reveal`, CSS scroll-driven, sin JavaScript). Todo respeta `prefers-reduced-motion`
+(el carrusel no hace autoplay y las animaciones se apagan).
 
 ## 8. Convenciones de código
 

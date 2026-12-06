@@ -8,13 +8,18 @@
 @theme {
   --color-charcoal-950: #15151b;
   --color-charcoal-800: #22222b;
-  --color-lime-400: #d6ff3f;
+  /* Brand red, sampled from the MTZ Sports kettlebell logo (public/brand/mtz-sports-logo.png). */
+  --color-red-600: #d71f2b;
+  --color-red-400: #ff5c66;
   --color-offwhite-50: #f7f7f3;
   --color-slate-600: #4b4b57;
 
   /* Semantic layer, light (default) */
-  --color-primary: var(--color-lime-400);
-  --color-primary-fg: var(--color-charcoal-950);
+  /* White on #d71f2b is 5.1:1; #d71f2b on the offwhite page is 4.8:1. */
+  --color-primary: var(--color-red-600);
+  --color-primary-fg: #ffffff;
+  /* Red used AS TEXT (links, prices on sale). Same red in light; lighter in dark for contrast. */
+  --color-primary-text: var(--color-red-600);
   --color-background: var(--color-offwhite-50);
   --color-surface: #ffffff;
   --color-border: #e5e5e0;
@@ -30,6 +35,14 @@
   --color-overlay: var(--color-charcoal-950);
   --color-on-overlay: var(--color-offwhite-50);
 
+  /* Inverse bands (header, hero, combos, footer): the logo's black field in both themes. In dark
+     mode it goes one step darker than the page so the band still reads as a band. */
+  --color-inverse: var(--color-charcoal-950);
+  --color-on-inverse: var(--color-offwhite-50);
+  /* 7.9:1 on charcoal-950 — secondary copy on inverse bands. */
+  --color-on-inverse-muted: #b4b4be;
+  --color-inverse-raised: var(--color-charcoal-800);
+
   /* shadcn semantic aliases -> MTZ semantic layer (components keep their stock class names) */
   --color-foreground: var(--color-fg);
   --color-card: var(--color-surface);
@@ -44,12 +57,14 @@
   --color-accent: var(--color-border);
   --color-accent-foreground: var(--color-fg);
   --color-input: var(--color-border);
-  --color-ring: var(--color-fg-muted);
+  --color-ring: var(--color-primary);
 
   /* Layout shapes used by more than one screen (instead of arbitrary [..] values in components). */
   --aspect-hero: 5 / 2;
   --grid-template-columns-checkout: minmax(0, 1fr) 24rem;
   --grid-template-columns-label-value: auto minmax(0, 1fr);
+  /* Home hero: headline column wider than the photo column. */
+  --grid-template-columns-hero: minmax(0, 7fr) minmax(0, 5fr);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
@@ -65,6 +80,27 @@
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 /* Dark mode — redefines ONLY the semantic layer. No manual toggle in v1: follows the OS
@@ -81,6 +117,45 @@
     --color-success: #4ade80;
     /* White on #4ade80 is only 1.7:1 — on the bright dark-mode green, text goes charcoal (~11:1). */
     --color-success-fg: var(--color-charcoal-950);
+    --color-primary-text: var(--color-red-400);
+    --color-inverse: #0c0c10;
+  }
+}
+
+/* Full-bleed band inside the storefront's centred column. The layout's outer wrapper is an
+   inline-size container, so 100cqw is the real page width without the scrollbar. */
+@utility bleed {
+  margin-inline: calc(50% - 50cqw);
+  padding-inline: calc(50cqw - 50%);
+}
+
+/* Sections and cards rise into place as they scroll into view (CSS scroll-driven, no script).
+   Browsers without view timelines simply show everything in place. */
+@keyframes reveal {
+  from {
+    opacity: 0.6;
+    transform: translateY(2rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+/* Motion is decoration only: everything is in place for visitors who ask for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-rise,
+  .reveal {
+    animation: none;
   }
 }
 

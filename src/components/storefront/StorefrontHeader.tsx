@@ -1,38 +1,98 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const NAV = [
-  { href: "/productos", label: "Productos" },
-  { href: "/combos", label: "Combos" },
+export type HeaderCategory = { slug: string; name: string; isComboCategory: boolean };
+
+/** The three facts every visitor asks first, repeated in the running strip above the header. */
+const ANNOUNCEMENTS = [
+  "Entrega en Castelar y Zona Oeste",
+  "Pagá con Mercado Pago o en efectivo",
+  "Retiro en el local",
+  "Consultas por WhatsApp",
 ];
 
-export function StorefrontHeader({ cart }: { cart?: ReactNode }) {
+function AnnouncementBar() {
+  // The list is rendered twice so the -50% marquee loops without a gap; the copy is hidden from
+  // assistive tech, which reads the first list once.
   return (
-    <header className="border-b bg-surface">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" className="text-xl font-extrabold tracking-tight">
-          MTZ Sport
-        </Link>
-        <nav aria-label="Principal" className="flex items-center gap-6">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="font-medium hover:underline">
-              {item.label}
-            </Link>
-          ))}
-          {cart}
-        </nav>
+    <div className="overflow-hidden bg-primary text-primary-fg">
+      <div className="flex w-max animate-marquee">
+        {[false, true].map((copy) => (
+          <ul
+            key={String(copy)}
+            aria-hidden={copy || undefined}
+            className="flex shrink-0 items-center"
+          >
+            {ANNOUNCEMENTS.map((text) => (
+              <li key={text} className="px-8 py-2 text-sm font-semibold whitespace-nowrap">
+                {text}
+              </li>
+            ))}
+          </ul>
+        ))}
       </div>
-    </header>
+    </div>
   );
 }
 
-export function StorefrontFooter() {
+export function StorefrontHeader({
+  cart,
+  categories,
+}: {
+  cart?: ReactNode;
+  categories: HeaderCategory[];
+}) {
+  const links = [
+    { href: "/productos", label: "Todos los productos" },
+    ...categories
+      .filter((category) => !category.isComboCategory)
+      .map((category) => ({ href: `/productos/${category.slug}`, label: category.name })),
+    { href: "/combos", label: "Combos" },
+    { href: "/blog", label: "Blog" },
+  ];
+
   return (
-    <footer className="mt-16 border-t bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-fg-muted">
-        <p className="font-semibold text-fg">MTZ Sport</p>
-        <p>Suplementos deportivos. Entrega en Castelar y Zona Oeste, o retirá en el local.</p>
+    <header className="bg-inverse text-on-inverse">
+      <AnnouncementBar />
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3">
+        <Link href="/" className="flex items-center gap-3" aria-label="MTZ Sport, inicio">
+          <Image
+            src="/brand/mtz-sports-logo.png"
+            alt=""
+            width={388}
+            height={412}
+            priority
+            className="h-14 w-auto"
+          />
+          <span className="hidden text-xl font-extrabold tracking-tight uppercase sm:block">
+            MTZ <span className="text-primary-text">Sport</span>
+          </span>
+        </Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/productos"
+            className="hidden rounded-lg bg-inverse-raised px-4 py-2 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-fg md:block"
+          >
+            Ver catálogo
+          </Link>
+          {cart}
+        </div>
       </div>
-    </footer>
+      <nav aria-label="Categorías" className="bg-inverse-raised">
+        <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-1 px-4">
+          {links.map((link) => (
+            <li key={link.href} className="shrink-0">
+              <Link
+                href={link.href}
+                className="block px-3 py-2 text-sm font-semibold md:py-3 text-on-inverse-muted transition-colors hover:text-on-inverse"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   );
 }

@@ -91,7 +91,9 @@ export default async function ComboPage({ params }: Props) {
         <ProductGallery name={combo.name} images={images} />
 
         <div className="flex flex-col gap-6">
-          <h1 className="text-4xl font-extrabold tracking-tight">{combo.name}</h1>
+          <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+            {combo.name}
+          </h1>
 
           {combo.savingsCents > 0 ? (
             <p className="font-semibold text-success">
@@ -117,10 +119,10 @@ export default async function ComboPage({ params }: Props) {
 
           {combo.items.length > 0 ? (
             <section aria-labelledby="incluye">
-              <h2 id="incluye" className="mb-2 text-xl font-semibold">
+              <h2 id="incluye" className="mb-2 text-2xl font-extrabold">
                 Incluye
               </h2>
-              <ul className="list-disc pl-6 text-fg-muted">
+              <ul className="list-disc pl-6 text-lg">
                 {combo.items.map((item) => (
                   <li key={item.id}>{item.quantityLabel}</li>
                 ))}
@@ -128,8 +130,11 @@ export default async function ComboPage({ params }: Props) {
             </section>
           ) : null}
 
-          <section aria-labelledby="entrega" className="rounded-lg border bg-card p-4 text-sm">
-            <h2 id="entrega" className="mb-1 font-semibold">
+          <section
+            aria-labelledby="entrega"
+            className="rounded-card bg-inverse p-6 text-on-inverse"
+          >
+            <h2 id="entrega" className="mb-2 text-xl font-extrabold">
               Entrega
             </h2>
             <p className="text-fg-muted">

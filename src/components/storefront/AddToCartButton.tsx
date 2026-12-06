@@ -33,7 +33,7 @@ export function AddToCartButton({
 
   if (outOfStock) {
     return (
-      <p className="rounded-lg border border-destructive px-4 py-3 font-semibold text-destructive">
+      <p className="rounded-input bg-destructive/10 px-4 py-3 font-semibold text-destructive">
         Sin stock
       </p>
     );
@@ -53,11 +53,12 @@ export function AddToCartButton({
             value={quantityText}
             onChange={(event) => setQuantityText(event.target.value)}
             onBlur={() => setQuantityText(String(clamp(quantityText)))}
-            className="w-24"
+            className="h-12 w-24 text-lg"
           />
         </div>
         <Button
           size="lg"
+          className="h-12 flex-1 px-8 text-base font-bold uppercase"
           disabled={pending}
           onClick={() => {
             setMessage(null);
