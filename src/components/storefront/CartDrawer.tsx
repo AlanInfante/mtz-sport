@@ -15,26 +15,36 @@ import { CartPanel } from "./CartPanel";
 import { CART_UPDATED_EVENT, type CartActions } from "./cart-types";
 
 /**
- * Header cart button + slide-over drawer. The list is always fetched from the server (on mount, on
- * open and whenever something changes the cart), so it can never show a stale client-side price.
+ * Header cart button + slide-over drawer. The first render uses `initialView`, read by the server
+ * from the cart cookie; after that the list is fetched from the server again on open and whenever
+ * something changes the cart, so it can never show a stale client-side price. Without
+ * `initialView` (the Suspense fallback) the badge stays blank until the real count arrives —
+ * never a misleading "0".
  */
-export function CartDrawer({ actions }: { actions: CartActions }) {
+export function CartDrawer({
+  actions,
+  initialView,
+}: {
+  actions: CartActions;
+  initialView?: CartView;
+}) {
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<CartView>(EMPTY_CART);
+  const [view, setView] = useState<CartView | null>(initialView ?? null);
+  const hasInitialView = initialView !== undefined;
 
   const refresh = useCallback(async () => {
     setView(await actions.getCart());
   }, [actions]);
 
   useEffect(() => {
-    void refresh();
+    if (!hasInitialView) void refresh();
     const onUpdated = (event: Event) => {
       void refresh();
       if ((event as CustomEvent<{ open?: boolean }>).detail?.open) setOpen(true);
     };
     window.addEventListener(CART_UPDATED_EVENT, onUpdated);
     return () => window.removeEventListener(CART_UPDATED_EVENT, onUpdated);
-  }, [refresh]);
+  }, [refresh, hasInitialView]);
 
   return (
     <Sheet
@@ -45,13 +55,16 @@ export function CartDrawer({ actions }: { actions: CartActions }) {
       }}
     >
       <SheetTrigger asChild>
-        <Button variant="outline" aria-label={`Abrir carrito (${view.itemCount} productos)`}>
+        <Button
+          variant="outline"
+          aria-label={view ? `Abrir carrito (${view.itemCount} productos)` : "Abrir carrito"}
+        >
           Carrito
           <span
             className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground"
             data-testid="cart-count"
           >
-            {view.itemCount}
+            {view?.itemCount ?? " "}
           </span>
         </Button>
       </SheetTrigger>
@@ -62,7 +75,7 @@ export function CartDrawer({ actions }: { actions: CartActions }) {
         </SheetHeader>
         <div className="px-4 pb-4">
           <CartPanel
-            view={view}
+            view={view ?? EMPTY_CART}
             actions={actions}
             onChange={setView}
             onNavigate={() => setOpen(false)}

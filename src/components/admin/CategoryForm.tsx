@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,8 +38,8 @@ export function CategoryForm({
     setValue,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(categoryInputSchema as never) as never,
+  } = useForm<FormValues, unknown, z.output<typeof categoryInputSchema>>({
+    resolver: zodResolver<FormValues, z.output<typeof categoryInputSchema>>(categoryInputSchema),
     defaultValues: initial ?? { name: "", slug: "", sortOrder: 0, isComboCategory: false },
   });
 

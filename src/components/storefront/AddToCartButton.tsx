@@ -19,11 +19,17 @@ export function AddToCartButton({
   available: number;
   addToCart: AddToCartAction;
 }) {
-  const [quantity, setQuantity] = useState(1);
+  // The field holds the raw text so the shopper can clear it and type "12"; it is clamped to
+  // [1, max] when the field loses focus and right before adding.
+  const [quantityText, setQuantityText] = useState("1");
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const outOfStock = available <= 0;
   const max = Math.max(1, Math.min(available, MAX_PER_ADD));
+  const clamp = (text: string) => {
+    const parsed = Math.trunc(Number(text));
+    return Number.isFinite(parsed) ? Math.min(max, Math.max(1, parsed)) : 1;
+  };
 
   if (outOfStock) {
     return (
@@ -43,10 +49,10 @@ export function AddToCartButton({
             type="number"
             min={1}
             max={max}
-            value={quantity}
-            onChange={(event) =>
-              setQuantity(Math.min(max, Math.max(1, Number(event.target.value) || 1)))
-            }
+            inputMode="numeric"
+            value={quantityText}
+            onChange={(event) => setQuantityText(event.target.value)}
+            onBlur={() => setQuantityText(String(clamp(quantityText)))}
             className="w-24"
           />
         </div>
@@ -55,6 +61,8 @@ export function AddToCartButton({
           disabled={pending}
           onClick={() => {
             setMessage(null);
+            const quantity = clamp(quantityText);
+            setQuantityText(String(quantity));
             startTransition(async () => {
               const result = await addToCart({ itemType, itemId, quantity });
               if (!result.ok) {

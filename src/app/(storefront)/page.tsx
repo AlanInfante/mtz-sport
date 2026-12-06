@@ -10,6 +10,12 @@ import { getActiveBanners } from "@/server/banners/queries";
 import { getCategories, getNewProducts, getPublishedCombos } from "@/server/catalog/queries";
 import { getPublishedTestimonials } from "@/server/testimonials/queries";
 
+// SEO pages block on purpose: price, availability and JSON-LD must be in the server HTML even with
+// JavaScript off (.claude/rules/seo-agent-readable.md). A <Suspense> streaming shell would send a
+// skeleton for any page not prerendered at build time, so this route opts out of instant-navigation
+// validation instead.
+export const instant = false;
+
 export function generateMetadata(): Metadata {
   return {
     title: { absolute: "MTZ Sport | Suplementos deportivos en Castelar y Zona Oeste" },

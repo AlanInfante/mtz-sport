@@ -8,6 +8,12 @@ import { absoluteUrl } from "@/lib/site";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { getCategories, getCategoryBySlug, getPublishedProducts } from "@/server/catalog/queries";
 
+// SEO pages block on purpose: price, availability and JSON-LD must be in the server HTML even with
+// JavaScript off (.claude/rules/seo-agent-readable.md). A <Suspense> streaming shell would send a
+// skeleton for any page not prerendered at build time, so this route opts out of instant-navigation
+// validation instead.
+export const instant = false;
+
 type Props = { params: Promise<{ categorySlug: string }> };
 
 export async function generateStaticParams() {

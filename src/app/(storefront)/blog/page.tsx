@@ -35,7 +35,7 @@ export default async function BlogPage() {
                 className="flex w-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md"
               >
                 {post.coverImageUrl ? (
-                  <div className="relative aspect-[16/9] w-full bg-muted">
+                  <div className="relative aspect-video w-full bg-muted">
                     <Image
                       src={post.coverImageUrl}
                       alt=""

@@ -38,6 +38,8 @@ export const productInputSchema = z.object({
 });
 
 export type ProductInput = z.input<typeof productInputSchema>;
+/** What the product form submits: the schema's parsed output (blank optional fields become null). */
+export type ProductData = z.output<typeof productInputSchema>;
 
 export const variantInputSchema = z.object({
   sku: z.string().trim().min(1, "Ingresá un SKU"),

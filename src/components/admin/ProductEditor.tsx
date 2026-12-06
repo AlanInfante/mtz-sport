@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { Result } from "@/lib/result";
+import type { ProductData } from "@/lib/schemas/catalog";
 import { ProductForm, type ProductFormValues } from "./ProductForm";
 import { PublishControls } from "./PublishControls";
 import { StockAdjuster } from "./StockAdjuster";
@@ -16,8 +17,8 @@ type VariantPayload = {
 };
 
 export type ProductEditorActions = {
-  createProduct: (values: ProductFormValues) => Promise<Result<{ id: string }>>;
-  updateProduct: (id: string, values: ProductFormValues) => Promise<Result<unknown>>;
+  createProduct: (values: ProductData) => Promise<Result<{ id: string }>>;
+  updateProduct: (id: string, values: ProductData) => Promise<Result<unknown>>;
   publishProduct: (id: string) => Promise<Result<unknown>>;
   unpublishProduct: (id: string) => Promise<Result<unknown>>;
   createVariant: (productId: string, payload: VariantPayload) => Promise<Result<unknown>>;

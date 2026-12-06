@@ -17,6 +17,14 @@ import { placeOrder } from "../../src/server/checkout/order.ts";
 import approvedFixture from "../fixtures/mercadopago-webhook-payment-approved.json";
 import { resetDb, testDb, testSql } from "../support/db.ts";
 
+// Stock-changing routes refresh the cached catalog; outside a Next request that is a no-op mock.
+const nextCache = vi.hoisted(() => ({
+  revalidateTag: vi.fn(),
+  updateTag: vi.fn(),
+  revalidatePath: vi.fn(),
+}));
+vi.mock("next/cache", () => nextCache);
+
 const mp = vi.hoisted(() => ({ create: vi.fn(), get: vi.fn() }));
 vi.mock("mercadopago", () => ({
   MercadoPagoConfig: class {
@@ -155,6 +163,8 @@ describe("Mercado Pago webhook", () => {
       amountCents: 5780000,
     });
     expect(await stock("CRE-MONO-300")).toEqual({ quantity: 38, reserved: 0 });
+    // A processed payment changes held stock, so the product pages must be refreshed.
+    expect(nextCache.revalidateTag).toHaveBeenCalledWith("catalog", { expire: 0 });
     const [res] = await testDb.select().from(reservation);
     expect(res?.committedAt).not.toBeNull();
     const [event] = await testDb.select().from(paymentEvent);

@@ -7,6 +7,12 @@ import { absoluteUrl } from "@/lib/site";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { getCategories, getPublishedCombos } from "@/server/catalog/queries";
 
+// SEO pages block on purpose: price, availability and JSON-LD must be in the server HTML even with
+// JavaScript off (.claude/rules/seo-agent-readable.md). A <Suspense> streaming shell would send a
+// skeleton for any page not prerendered at build time, so this route opts out of instant-navigation
+// validation instead.
+export const instant = false;
+
 export function generateMetadata(): Metadata {
   return {
     title: "Combos de suplementos",

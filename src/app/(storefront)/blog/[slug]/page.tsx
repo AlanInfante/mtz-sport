@@ -8,6 +8,12 @@ import { buildBreadcrumbJsonLd, truncateForMeta } from "@/lib/seo";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { getPostBySlug, getPublishedPostSlugs } from "@/server/blog/queries";
 
+// SEO pages block on purpose: price, availability and JSON-LD must be in the server HTML even with
+// JavaScript off (.claude/rules/seo-agent-readable.md). A <Suspense> streaming shell would send a
+// skeleton for any page not prerendered at build time, so this route opts out of instant-navigation
+// validation instead.
+export const instant = false;
+
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {

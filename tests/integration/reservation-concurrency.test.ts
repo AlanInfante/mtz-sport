@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as releaseCron } from "../../src/app/api/cron/release-reservations/route.ts";
 import { category, combo, product, reservation, variant } from "../../src/db/schema.ts";
 import {
@@ -9,6 +9,14 @@ import {
   reserveStock,
 } from "../../src/server/checkout/reservation.ts";
 import { resetDb, testDb, testSql } from "../support/db.ts";
+
+// Stock-changing routes refresh the cached catalog; outside a Next request that is a no-op mock.
+const nextCache = vi.hoisted(() => ({
+  revalidateTag: vi.fn(),
+  updateTag: vi.fn(),
+  revalidatePath: vi.fn(),
+}));
+vi.mock("next/cache", () => nextCache);
 
 async function makeVariant(stock: number, sku = "RES-1") {
   const [cat] = await testDb
@@ -193,6 +201,8 @@ describe("release-reservations cron", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ ok: true, released: 1 });
     expect(await stockOf(item.id)).toEqual({ quantity: 5, reserved: 0 });
+    // Released units are buyable again, so the product pages must be refreshed.
+    expect(nextCache.revalidateTag).toHaveBeenCalledWith("catalog", { expire: 0 });
     const [row] = await testDb.select().from(reservation);
     expect(row?.releasedAt).not.toBeNull();
   });

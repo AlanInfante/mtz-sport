@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Result } from "@/lib/result";
-import { productInputSchema } from "@/lib/schemas/catalog";
+import { type ProductData, productInputSchema } from "@/lib/schemas/catalog";
 import { slugify } from "@/lib/slug";
 import { zodResolver } from "@/lib/zod-resolver";
 
@@ -46,7 +46,7 @@ export function ProductForm({
   categories: { id: string; name: string }[];
   initial?: ProductFormValues;
   submitLabel: string;
-  onSubmit: (values: ProductFormValues) => Promise<Result<unknown>>;
+  onSubmit: (values: ProductData) => Promise<Result<unknown>>;
 }) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
@@ -56,8 +56,8 @@ export function ProductForm({
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<ProductFormValues>({
-    resolver: zodResolver(productInputSchema as never) as never,
+  } = useForm<ProductFormValues, unknown, ProductData>({
+    resolver: zodResolver<ProductFormValues, ProductData>(productInputSchema),
     defaultValues: initial ?? EMPTY,
   });
 

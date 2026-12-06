@@ -22,6 +22,13 @@
   --color-fg-muted: var(--color-slate-600);
   --color-destructive: #c8242f;
   --color-success: #15803d;
+  /* Text/icons placed ON a success fill (WhatsApp button). 5.0:1 on #15803d. */
+  --color-success-fg: #ffffff;
+
+  /* Photo scrim + the text on top of it (hero banners). Dark in both themes on purpose: the text
+     sits over arbitrary photography, so it needs its own fixed pair, not the page's fg/bg. */
+  --color-overlay: var(--color-charcoal-950);
+  --color-on-overlay: var(--color-offwhite-50);
 
   /* shadcn semantic aliases -> MTZ semantic layer (components keep their stock class names) */
   --color-foreground: var(--color-fg);
@@ -38,6 +45,11 @@
   --color-accent-foreground: var(--color-fg);
   --color-input: var(--color-border);
   --color-ring: var(--color-fg-muted);
+
+  /* Layout shapes used by more than one screen (instead of arbitrary [..] values in components). */
+  --aspect-hero: 5 / 2;
+  --grid-template-columns-checkout: minmax(0, 1fr) 24rem;
+  --grid-template-columns-label-value: auto minmax(0, 1fr);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
@@ -67,6 +79,8 @@
     --color-fg-muted: #9a9aa5;
     --color-destructive: #ff6b6b;
     --color-success: #4ade80;
+    /* White on #4ade80 is only 1.7:1 — on the bright dark-mode green, text goes charcoal (~11:1). */
+    --color-success-fg: var(--color-charcoal-950);
   }
 }
 

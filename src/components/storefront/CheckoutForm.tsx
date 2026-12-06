@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,8 +89,8 @@ export function CheckoutForm({
     watch,
     setValue,
     formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(checkoutInputSchema as never) as never,
+  } = useForm<FormValues, unknown, z.output<typeof checkoutInputSchema>>({
+    resolver: zodResolver<FormValues, z.output<typeof checkoutInputSchema>>(checkoutInputSchema),
     defaultValues: {
       customerName: "",
       phone: "",

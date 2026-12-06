@@ -1,3 +1,4 @@
+import { invalidateCatalog } from "@/server/catalog/cache";
 import { releaseExpiredReservations } from "@/server/checkout/reservation";
 import { isAuthorizedCron, unauthorizedResponse } from "@/server/cron/auth";
 import { logger, withRequestLogging } from "@/server/observability/logger";
@@ -11,6 +12,8 @@ export async function GET(request: Request) {
 
       const released = await releaseExpiredReservations();
       logger.annotate({ released });
+      // Released units are buyable again: make the product pages show them.
+      if (released > 0) invalidateCatalog();
       return Response.json({ ok: true, released }, { headers: { "Cache-Control": "no-store" } });
     },
     { requestId: request.headers.get("x-request-id") },

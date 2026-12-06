@@ -73,7 +73,7 @@ async function OrderContent({ params }: { params: Promise<{ token: string }> }) 
         <h2 id="entrega" className="mb-2 font-semibold">
           Entrega y pago
         </h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        <dl className="grid grid-cols-label-value gap-x-4 gap-y-1">
           <dt className="text-fg-muted">Modalidad</dt>
           <dd>{FULFILLMENT_LABEL[mode]}</dd>
           {order.deliveryAddress ? (

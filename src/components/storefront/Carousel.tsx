@@ -64,7 +64,7 @@ export function Carousel({ slides }: { slides: HeroSlide[] }) {
         <CarouselContent>
           {slides.map((slide, index) => (
             <CarouselItem key={slide.id}>
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-muted sm:aspect-[5/2]">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-muted sm:aspect-hero">
                 <Image
                   src={slide.imageUrl}
                   alt=""
@@ -73,13 +73,15 @@ export function Carousel({ slides }: { slides: HeroSlide[] }) {
                   priority={index === 0}
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
-                <div className="absolute inset-0 flex flex-col items-start justify-center gap-3 p-6 text-white sm:p-12">
+                <div className="absolute inset-0 bg-gradient-to-r from-overlay/70 via-overlay/30 to-transparent" />
+                <div className="absolute inset-0 flex flex-col items-start justify-center gap-3 p-6 text-on-overlay sm:p-12">
                   <h2 className="max-w-xl text-3xl font-extrabold leading-tight sm:text-5xl">
                     {slide.headline}
                   </h2>
                   {slide.subtext ? (
-                    <p className="max-w-md text-base text-white/90 sm:text-lg">{slide.subtext}</p>
+                    <p className="max-w-md text-base text-on-overlay/90 sm:text-lg">
+                      {slide.subtext}
+                    </p>
                   ) : null}
                   {slide.ctaText && slide.ctaLink ? (
                     <Link href={slide.ctaLink} className={buttonVariants({ size: "lg" })}>

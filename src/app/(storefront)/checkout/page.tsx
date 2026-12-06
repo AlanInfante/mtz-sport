@@ -37,7 +37,7 @@ async function CheckoutContent() {
   const blocked = view.lines.some((line) => !line.purchasable);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
+    <div className="grid gap-10 lg:grid-cols-checkout">
       <div className="flex flex-col gap-4">
         {blocked ? (
           <div role="alert" className="rounded-lg border border-destructive p-4 text-destructive">

@@ -1,3 +1,4 @@
+import { invalidateCatalog } from "@/server/catalog/cache";
 import { verifyWebhookSignature } from "@/server/checkout/mercadopago";
 import { handleMercadoPagoNotification, InvalidNotification } from "@/server/checkout/webhook";
 import { reportError } from "@/server/observability/errors";
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
       try {
         const outcome = await handleMercadoPagoNotification(payload);
         logger.annotate({ notification: outcome });
+        // A processed payment can commit, retake or release held stock: refresh the catalog.
+        if (outcome === "processed") invalidateCatalog();
         return Response.json({ ok: true, outcome });
       } catch (error) {
         if (error instanceof InvalidNotification) {
