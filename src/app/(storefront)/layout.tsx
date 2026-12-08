@@ -28,7 +28,7 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
       <div className="@container flex-1">
         <div className="mx-auto w-full max-w-7xl px-4 py-8">{children}</div>
       </div>
-      <StorefrontFooter categories={categories} whatsappHref={whatsappHref} />
+      <StorefrontFooter categories={categories} />
       <FloatingWhatsAppButton href={whatsappHref} />
     </>
   );

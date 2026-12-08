@@ -4,9 +4,7 @@ import { CatalogHeader } from "@/components/storefront/CatalogHeader";
 import { CategoryNav } from "@/components/storefront/CategoryNav";
 import { EmptyCatalog } from "@/components/storefront/EmptyCatalog";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { getEnv } from "@/lib/env";
 import { absoluteUrl } from "@/lib/site";
-import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { getCategories, getCategoryBySlug, getPublishedProducts } from "@/server/catalog/queries";
 
 // SEO pages block on purpose: price, availability and JSON-LD must be in the server HTML even with
@@ -43,10 +41,6 @@ export default async function CategoryPage({ params }: Props) {
     getPublishedProducts(category.slug),
     getCategories(),
   ]);
-  const whatsappHref = buildWhatsAppLink(
-    getEnv().NEXT_PUBLIC_WHATSAPP_NUMBER,
-    `Hola MTZ Sport! Quiero consultar por productos de ${category.name}`,
-  );
 
   return (
     <main className="flex flex-col gap-8">
@@ -56,10 +50,7 @@ export default async function CategoryPage({ params }: Props) {
       />
       <CategoryNav categories={categories} activeSlug={category.slug} />
       {products.length === 0 ? (
-        <EmptyCatalog
-          message="Todavía no hay productos en esta categoría"
-          whatsappHref={whatsappHref}
-        />
+        <EmptyCatalog message="Todavía no hay productos en esta categoría" />
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((product, index) => (

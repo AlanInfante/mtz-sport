@@ -109,7 +109,7 @@ only — no manual toggle in v1 (see blueprint §7 for why).
 
 - **Type:** Inter (self-hosted via `next/font`); Display/h1/h2 at weight 800.
 - **Spacing:** 4px base — 4/8/12/16/24/32/48/64. No arbitrary values.
-- **Radius:** 8px inputs/buttons, 16px cards, full avatars/badges.
+- **Radius:** 8px inputs, full (pill) for the storefront's call-to-action buttons, 16px cards, full avatars/badges.
 
 ## Environment
 

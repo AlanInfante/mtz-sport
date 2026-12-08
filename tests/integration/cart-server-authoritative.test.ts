@@ -54,7 +54,7 @@ describe("server-authoritative cart", () => {
     const view = await getCartTotals(await cartIdOf(result.data.cartToken));
     expect(view.lines).toHaveLength(1);
     expect(view.lines[0]).toMatchObject({
-      name: "Creatina Monohidratada 300g",
+      name: "Creatina Monohidrato Star Nutrition",
       optionLabel: "300g - Sin sabor",
       unitPriceCents: 2890000,
       quantity: 2,

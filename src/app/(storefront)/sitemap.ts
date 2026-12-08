@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 import { getSitemapEntries } from "@/server/seo/sitemap";
 
-const STATIC_PAGES = ["/", "/productos", "/combos", "/blog"];
+const STATIC_PAGES = ["/", "/productos", "/combos", "/blog", "/sobre-nosotros", "/contacto"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = await getSitemapEntries();

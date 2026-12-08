@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FloatingWhatsAppButton } from "@/components/storefront/FloatingWhatsAppButton";
 import { JsonLd } from "@/components/storefront/JsonLd";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { PurchasePanel } from "@/components/storefront/PurchasePanel";
@@ -114,7 +115,6 @@ export default async function ComboPage({ params }: Props) {
               },
             ]}
             addToCart={addToCartAction}
-            whatsappHref={whatsappHref}
           />
 
           {combo.items.length > 0 ? (
@@ -144,6 +144,7 @@ export default async function ComboPage({ params }: Props) {
           </section>
         </div>
       </div>
+      <FloatingWhatsAppButton href={whatsappHref} forPage />
     </main>
   );
 }

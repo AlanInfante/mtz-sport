@@ -1,6 +1,6 @@
 import { devices, expect, test } from "@playwright/test";
 
-const PDP = "/producto/creatina-monohidratada-300g";
+const PDP = "/producto/creatina-monohidrato-star-nutrition";
 const LCP_BUDGET_MS = 2500;
 
 // Device emulation without defaultBrowserType (Playwright forbids switching it inside a describe).
@@ -13,7 +13,7 @@ test.describe("public catalog without JavaScript", () => {
     const response = await page.goto("/productos");
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText("Creatina Monohidratada 300g")).toBeVisible();
+    await expect(page.getByText("Creatina Monohidrato Star Nutrition")).toBeVisible();
     await expect(page.getByText(/\$\s?28\.900/).first()).toBeVisible();
   });
 
@@ -33,7 +33,9 @@ test.describe("public catalog without JavaScript", () => {
     expect(productLd.offers.availability).toMatch(/schema\.org\/(InStock|OutOfStock)$/);
 
     await page.goto(PDP);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Creatina Monohidratada 300g");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Creatina Monohidrato Star Nutrition",
+    );
     await expect(page.getByText(/\$\s?28\.900/).first()).toBeVisible();
     await expect(page.getByText("Disponible").first()).toBeVisible();
   });

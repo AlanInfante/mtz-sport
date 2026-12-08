@@ -1,37 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { PhoneNav } from "./PhoneNav.tsx";
+import { ProductsMenu } from "./ProductsMenu.tsx";
 
 export type HeaderCategory = { slug: string; name: string; isComboCategory: boolean };
 
-/** The three facts every visitor asks first, repeated in the running strip above the header. */
+/** The facts every visitor asks first; the ribbon under the nav shows them one at a time. */
 const ANNOUNCEMENTS = [
   "Entrega en Castelar y Zona Oeste",
   "Pagá con Mercado Pago o en efectivo",
-  "Retiro en el local",
-  "Consultas por WhatsApp",
+  "Retiro en el local, coordinado por WhatsApp",
 ];
 
-function AnnouncementBar() {
-  // The list is rendered twice so the -50% marquee loops without a gap; the copy is hidden from
-  // assistive tech, which reads the first list once.
+/** The two pages after "Productos" in the nav. */
+const PAGES = [
+  { href: "/sobre-nosotros", label: "Sobre nosotros" },
+  { href: "/contacto", label: "Contacto" },
+];
+
+function Ribbon() {
   return (
-    <div className="overflow-hidden bg-primary text-primary-fg">
-      <div className="flex w-max animate-marquee">
-        {[false, true].map((copy) => (
-          <ul
-            key={String(copy)}
-            aria-hidden={copy || undefined}
-            className="flex shrink-0 items-center"
-          >
-            {ANNOUNCEMENTS.map((text) => (
-              <li key={text} className="px-8 py-2 text-sm font-semibold whitespace-nowrap">
-                {text}
-              </li>
-            ))}
-          </ul>
+    <div className="bg-card text-fg">
+      <Link
+        href="/productos"
+        className="mx-auto grid max-w-7xl place-items-center px-4 py-3 text-center text-sm"
+      >
+        {ANNOUNCEMENTS.map((text, index) => (
+          <span key={text} className="ribbon-item" style={{ "--i": index } as CSSProperties}>
+            {text}. <span className="text-primary-text">Ver productos ›</span>
+          </span>
         ))}
-      </div>
+      </Link>
     </div>
   );
 }
@@ -43,56 +43,51 @@ export function StorefrontHeader({
   cart?: ReactNode;
   categories: HeaderCategory[];
 }) {
-  const links = [
-    { href: "/productos", label: "Todos los productos" },
+  const productCategories = [
     ...categories
       .filter((category) => !category.isComboCategory)
-      .map((category) => ({ href: `/productos/${category.slug}`, label: category.name })),
-    { href: "/combos", label: "Combos" },
-    { href: "/blog", label: "Blog" },
+      .map((category) => ({ slug: category.slug, name: category.name })),
   ];
+  const linkClass =
+    "block rounded-full px-4 py-2 text-sm font-medium text-on-inverse-muted transition-colors hover:text-on-inverse";
 
   return (
-    <header className="bg-inverse text-on-inverse">
-      <AnnouncementBar />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3">
-        <Link href="/" className="flex items-center gap-3" aria-label="MTZ Sport, inicio">
-          <Image
-            src="/brand/mtz-sports-logo.png"
-            alt=""
-            width={388}
-            height={412}
-            priority
-            className="h-14 w-auto"
-          />
-          <span className="hidden text-xl font-extrabold tracking-tight uppercase sm:block">
-            MTZ <span className="text-primary-text">Sport</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link
-            href="/productos"
-            className="hidden rounded-lg bg-inverse-raised px-4 py-2 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-fg md:block"
-          >
-            Ver catálogo
+    <>
+      {/* Thin, translucent and pinned: the page shows through it as it scrolls. */}
+      <header className="sticky top-0 z-50 bg-inverse/85 text-on-inverse backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2">
+          <Link href="/" className="flex shrink-0 items-center" aria-label="MTZ Sport, inicio">
+            <Image
+              src="/brand/mtz-sports-logo.png"
+              alt=""
+              width={388}
+              height={412}
+              priority
+              className="h-10 w-auto"
+            />
           </Link>
-          {cart}
+          <nav aria-label="Principal" className="hidden md:block">
+            <ul className="flex items-center gap-2">
+              <li>
+                <Link href="/" className={linkClass}>
+                  Inicio
+                </Link>
+              </li>
+              <ProductsMenu categories={productCategories} />
+              {PAGES.map((page) => (
+                <li key={page.href}>
+                  <Link href={page.href} className={linkClass}>
+                    {page.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-2">{cart}</div>
         </div>
-      </div>
-      <nav aria-label="Categorías" className="bg-inverse-raised">
-        <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-1 px-4">
-          {links.map((link) => (
-            <li key={link.href} className="shrink-0">
-              <Link
-                href={link.href}
-                className="block px-3 py-2 text-sm font-semibold md:py-3 text-on-inverse-muted transition-colors hover:text-on-inverse"
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+        <PhoneNav categories={productCategories} pages={PAGES} />
+      </header>
+      <Ribbon />
+    </>
   );
 }

@@ -5,8 +5,10 @@ import postgres from "postgres";
 // order on its private /pedido/[token] page.
 test("buyer finds a product, pays cash and tracks the order", async ({ page }) => {
   await page.goto("/productos");
-  await page.getByRole("link", { name: /Beta-Alanina 200g/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Beta-Alanina 200g/ })).toBeVisible();
+  await page.getByRole("link", { name: /Beta Alanina Star Nutrition/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Beta Alanina Star Nutrition/ }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Agregar al carrito" }).click();
   const drawer = page.getByRole("dialog", { name: "Tu carrito" });
@@ -31,7 +33,9 @@ test("buyer finds a product, pays cash and tracks the order", async ({ page }) =
   await page.getByTestId("order-link").click();
   await expect(page).toHaveURL(/\/pedido\/[\w-]+$/);
   await expect(page.getByTestId("order-status")).toHaveText("Pendiente de pago");
-  await expect(page.getByRole("main").getByText("Beta-Alanina 200g").first()).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Beta Alanina Star Nutrition").first(),
+  ).toBeVisible();
   await expect(page.getByText("Calle Falsa 123, Castelar")).toBeVisible();
 
   // The cart is empty after checkout and the stock really left the shelf.
@@ -54,7 +58,7 @@ test("checkout shows field errors and never creates an order from an empty cart"
   await page.goto("/checkout");
   await expect(page.getByText("Tu carrito está vacío")).toBeVisible();
 
-  await page.goto("/producto/beta-alanina-200g");
+  await page.goto("/producto/beta-alanina-star-nutrition");
   await page.getByRole("button", { name: "Agregar al carrito" }).click();
   await page
     .getByRole("dialog", { name: "Tu carrito" })

@@ -75,7 +75,7 @@ export function Carousel({ slides }: { slides: HeroSlide[] }) {
                 />
                 <div className="absolute inset-0 bg-overlay/55" />
                 <div className="absolute inset-0 flex flex-col items-start justify-center gap-3 p-6 text-on-overlay sm:p-12">
-                  <h2 className="max-w-xl text-3xl leading-tight font-extrabold tracking-tight uppercase sm:text-5xl">
+                  <h2 className="max-w-xl text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
                     {slide.headline}
                   </h2>
                   {slide.subtext ? (

@@ -1,46 +1,79 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatMoney } from "@/lib/money";
+import { KettlebellMark } from "./KettlebellMark";
 
-type Category = { id: string; slug: string; name: string };
+export type CategoryTile = {
+  id: string;
+  slug: string;
+  name: string;
+  productCount: number;
+  fromPriceCents: number | null;
+  currency: string;
+  images: string[];
+};
 
-/** "Comprá por categoría": one photo tile into the whole catalog, then one tile per category. */
-export function CategoryTiles({ categories }: { categories: Category[] }) {
+// Tiles take turns between the brand's three fields, like a run of product panels.
+const TONES = [
+  { tile: "bg-inverse text-on-inverse", link: "text-on-inverse", mark: "text-primary" },
+  { tile: "bg-primary text-primary-fg", link: "text-primary-fg", mark: "text-inverse" },
+  { tile: "bg-card text-fg", link: "text-primary-text", mark: "text-primary" },
+  { tile: "bg-inverse text-on-inverse", link: "text-on-inverse", mark: "text-primary" },
+];
+
+const TILT = ["-rotate-6", "rotate-0", "rotate-6"];
+
+/**
+ * One big panel per category: its name, what it costs from, a way in, and its own products fanned
+ * out at the foot (they lift on hover). A category with no photos shows the brand kettlebell.
+ */
+export function CategoryTiles({ categories }: { categories: CategoryTile[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <li className="col-span-2 row-span-2">
-        <Link
-          href="/productos"
-          className="group relative flex aspect-video h-full min-h-64 items-end overflow-hidden rounded-card bg-inverse lg:aspect-auto"
-        >
-          <Image
-            src="/mundo/barbell-row.jpg"
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <span className="absolute inset-0 bg-overlay/45" />
-          <span className="relative flex flex-col gap-1 p-6 text-on-overlay">
-            <span className="text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
-              Todo el catálogo
-            </span>
-            <span className="font-semibold">Ver todos los productos →</span>
-          </span>
-        </Link>
-      </li>
-      {categories.map((category) => (
-        <li key={category.id} className="flex">
-          <Link
-            href={`/productos/${category.slug}`}
-            className="flex min-h-32 w-full flex-col justify-between gap-4 rounded-card bg-card p-6 transition-colors hover:bg-primary hover:text-primary-fg lg:min-h-48"
-          >
-            <span className="text-xl font-extrabold tracking-tight break-words uppercase sm:text-2xl lg:text-3xl">
-              {category.name}
-            </span>
-            <span className="font-semibold">Ver productos →</span>
-          </Link>
-        </li>
-      ))}
+    <ul className="grid gap-4 md:grid-cols-2">
+      {categories.map((category, index) => {
+        const tone = TONES[index % TONES.length] ?? TONES[0];
+        const pictures = category.images.slice(0, 3);
+        const count = `${category.productCount} ${category.productCount === 1 ? "producto" : "productos"}`;
+        return (
+          <li key={category.id} className="reveal flex">
+            <Link
+              href={`/productos/${category.slug}`}
+              className={`group relative flex min-h-96 w-full flex-col items-center overflow-hidden rounded-card px-6 pt-12 text-center sm:min-h-128 ${tone?.tile}`}
+            >
+              <h3 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
+                {category.name}
+              </h3>
+              <p className="mt-2 text-lg sm:text-xl">
+                {category.fromPriceCents !== null
+                  ? `${count}, desde ${formatMoney(category.fromPriceCents, category.currency)}`
+                  : "Muy pronto"}
+              </p>
+              <span
+                className={`mt-4 text-lg font-semibold underline decoration-2 underline-offset-8 ${tone?.link}`}
+              >
+                Ver productos
+              </span>
+
+              <div className="relative mt-auto flex h-48 w-full items-end justify-center sm:h-64">
+                {pictures.length > 0 ? (
+                  pictures.map((src, pictureIndex) => (
+                    <div
+                      key={src}
+                      className={`relative -mx-4 aspect-square w-32 overflow-hidden rounded-card transition-transform duration-500 group-hover:-translate-y-4 sm:w-44 ${TILT[pictureIndex] ?? ""} ${pictureIndex === 1 ? "z-10 -translate-y-2" : "translate-y-4"}`}
+                    >
+                      <Image src={src} alt="" fill sizes="176px" className="object-cover" />
+                    </div>
+                  ))
+                ) : (
+                  <KettlebellMark
+                    className={`w-40 translate-y-8 transition-transform duration-500 group-hover:-rotate-6 sm:w-56 ${tone?.mark}`}
+                  />
+                )}
+              </div>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

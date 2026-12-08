@@ -5,7 +5,6 @@ import { availabilityLabel } from "@/lib/availability";
 import { formatMoney } from "@/lib/money";
 import { AddToCartButton } from "./AddToCartButton";
 import type { AddToCartAction, CartItemType } from "./cart-types";
-import { WhatsAppProductButton } from "./WhatsAppProductButton";
 
 export type PurchaseVariant = {
   id: string;
@@ -25,13 +24,11 @@ export function PurchasePanel({
   variants,
   defaultVariantId,
   addToCart,
-  whatsappHref,
 }: {
   itemType: CartItemType;
   variants: PurchaseVariant[];
   defaultVariantId: string;
   addToCart: AddToCartAction;
-  whatsappHref: string;
 }) {
   const [selectedId, setSelectedId] = useState(defaultVariantId);
   const selected = variants.find((variant) => variant.id === selectedId) ?? variants[0];
@@ -40,7 +37,7 @@ export function PurchasePanel({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-5xl font-extrabold tracking-tight">
+        <p className="text-5xl font-extrabold tracking-tight tabular-nums">
           {formatMoney(selected.priceCents, selected.currency)}
         </p>
         <p
@@ -59,7 +56,7 @@ export function PurchasePanel({
             {variants.map((variant) => (
               <label
                 key={variant.id}
-                className="flex cursor-pointer items-center gap-2 rounded-input bg-card px-4 py-3 font-semibold transition-colors has-checked:bg-inverse has-checked:text-on-inverse has-focus-visible:ring-3 has-focus-visible:ring-ring"
+                className="flex cursor-pointer items-center gap-2 rounded-input border border-border bg-card px-4 py-3 font-semibold transition-colors hover:border-fg has-checked:border-primary has-checked:bg-primary has-checked:text-primary-fg has-focus-visible:ring-3 has-focus-visible:ring-ring"
               >
                 <input
                   type="radio"
@@ -89,7 +86,6 @@ export function PurchasePanel({
           available={selected.available}
           addToCart={addToCart}
         />
-        <WhatsAppProductButton href={whatsappHref} />
       </div>
     </div>
   );

@@ -58,17 +58,17 @@ export function ProductCard({
   priority?: boolean;
 }) {
   return (
-    <li className="reveal flex">
+    <li className="flex">
       <Link
         href={`/producto/${product.slug}`}
-        className="group flex w-full flex-col overflow-hidden rounded-card bg-card"
+        className="group flex w-full flex-col overflow-hidden rounded-card bg-card transition-[translate,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-md"
       >
         <div className="relative aspect-square w-full overflow-hidden bg-muted">
           <div className="relative size-full transition-transform duration-500 group-hover:scale-105">
             <CatalogImage src={product.primaryImageUrl} alt={product.name} priority={priority} />
           </div>
           {product.isNew ? (
-            <Badge className="absolute left-3 top-3 h-auto bg-primary px-3 py-1 text-sm font-bold text-primary-fg uppercase">
+            <Badge className="absolute left-3 top-3 h-auto bg-primary px-3 py-1 text-sm font-bold text-primary-fg">
               Nuevo
             </Badge>
           ) : null}
@@ -77,8 +77,10 @@ export function ProductCard({
           {product.brand ? (
             <p className="text-sm font-semibold text-fg-muted">{product.brand}</p>
           ) : null}
-          <h3 className="text-lg font-bold leading-snug">{product.name}</h3>
-          <p className="mt-auto pt-3 text-2xl font-extrabold tracking-tight">
+          <h3 className="text-lg font-bold leading-snug underline-offset-4 group-hover:underline">
+            {product.name}
+          </h3>
+          <p className="mt-auto pt-3 text-2xl font-extrabold tracking-tight tabular-nums">
             <span className="text-sm font-normal text-fg-muted">Desde </span>
             {formatMoney(product.minPriceCents, product.currency)}
           </p>
@@ -86,9 +88,6 @@ export function ProductCard({
             <p className="text-sm font-semibold text-destructive">Sin stock</p>
           )}
         </div>
-        <span className="bg-inverse py-3 text-center text-sm font-bold text-on-inverse uppercase transition-colors group-hover:bg-primary group-hover:text-primary-fg">
-          {product.inStock ? "Ver producto" : "Consultar"}
-        </span>
       </Link>
     </li>
   );

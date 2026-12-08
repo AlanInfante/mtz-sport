@@ -58,7 +58,7 @@ export function AddToCartButton({
         </div>
         <Button
           size="lg"
-          className="h-12 flex-1 px-8 text-base font-bold uppercase"
+          className="h-12 flex-1 rounded-full px-8 text-base font-bold"
           disabled={pending}
           onClick={() => {
             setMessage(null);

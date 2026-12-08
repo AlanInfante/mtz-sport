@@ -111,7 +111,7 @@ describe("Mercado Pago preference creation", () => {
       .where(eq(orderLine.orderId, saved?.id ?? ""));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatchObject({ unitPriceCents: 2890000, quantity: 2 });
-    expect(lines[0]?.nameSnapshot).toContain("Creatina Monohidratada 300g");
+    expect(lines[0]?.nameSnapshot).toContain("Creatina Monohidrato Star Nutrition");
     const [pay] = await testDb
       .select()
       .from(payment)

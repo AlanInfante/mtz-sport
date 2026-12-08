@@ -20,6 +20,8 @@ type ProductSeed = {
   name: string;
   category: string;
   brand: string;
+  /** Pack shot in public/products/, without the .webp; falls back to the category's picture. */
+  image?: string;
   description: string;
   isNew?: boolean;
   variants: VariantSeed[];
@@ -35,12 +37,13 @@ const categories = [
 
 const products: ProductSeed[] = [
   {
-    slug: "creatina-monohidratada-300g",
-    name: "Creatina Monohidratada 300g",
+    slug: "creatina-monohidrato-star-nutrition",
+    name: "Creatina Monohidrato Star Nutrition",
     category: "creatina",
-    brand: "MTZ Lab",
+    brand: "Star Nutrition",
+    image: "star-creatina-300",
     description:
-      "Creatina monohidratada micronizada de alta pureza. Apoya la fuerza y la potencia en entrenamientos de alta intensidad. 60 servicios de 5g.",
+      "Creatina monohidrato ultramicronizada, 100% pura. Apoya la fuerza y la potencia en entrenamientos de alta intensidad. 60 servicios de 5g en el pote de 300g.",
     isNew: true,
     variants: [
       { sku: "CRE-MONO-300", label: "300g - Sin sabor", priceCents: 2890000, stock: 40 },
@@ -48,28 +51,32 @@ const products: ProductSeed[] = [
     ],
   },
   {
-    slug: "creatina-micronizada-500g",
-    name: "Creatina Micronizada 500g",
+    slug: "creatina-creapure-ena",
+    name: "Creatina Monohidrato Creapure ENA",
     category: "creatina",
-    brand: "MTZ Lab",
-    description: "Creatina micronizada que se disuelve mejor. 100 servicios de 5g.",
-    variants: [{ sku: "CRE-MICRO-500", label: "500g - Sin sabor", priceCents: 4290000, stock: 25 }],
-  },
-  {
-    slug: "creatina-hcl-120-caps",
-    name: "Creatina HCL 120 cápsulas",
-    category: "creatina",
-    brand: "MTZ Lab",
-    description: "Creatina HCL en cápsulas, cómoda para llevar al gimnasio.",
-    variants: [{ sku: "CRE-HCL-120", label: "120 cápsulas", priceCents: 3590000, stock: 18 }],
-  },
-  {
-    slug: "whey-protein-1kg",
-    name: "Whey Protein 1kg",
-    category: "proteinas",
-    brand: "MTZ Lab",
+    brand: "ENA Sport",
+    image: "ena-creapure",
     description:
-      "Proteína de suero de leche concentrada con 24g de proteína por servicio. Ideal después de entrenar.",
+      "Creatina monohidrato Creapure®, de origen alemán y 100% pura. Se disuelve fácil y no tiene sabor.",
+    variants: [{ sku: "CRE-MICRO-500", label: "300g - Sin sabor", priceCents: 4290000, stock: 25 }],
+  },
+  {
+    slug: "creatina-micronizada-gentech",
+    name: "Creatina Micronizada Gentech",
+    category: "creatina",
+    brand: "Gentech",
+    image: "gentech-creatina-250",
+    description: "Creatina monohidrato micronizada en doypack de 250g. Producto oficial de AFA.",
+    variants: [{ sku: "CRE-HCL-120", label: "250g - Sin sabor", priceCents: 3590000, stock: 18 }],
+  },
+  {
+    slug: "whey-protein-premium-gentech",
+    name: "Whey Protein Premium Gentech",
+    category: "proteinas",
+    brand: "Gentech",
+    image: "gentech-whey-premium",
+    description:
+      "Concentrado de proteína de suero con 24g de proteína por servicio. Ideal después de entrenar.",
     isNew: true,
     variants: [
       { sku: "WHEY-1K-CHOC", label: "1kg - Chocolate", priceCents: 4990000, stock: 30 },
@@ -78,69 +85,79 @@ const products: ProductSeed[] = [
     ],
   },
   {
-    slug: "whey-protein-2kg",
-    name: "Whey Protein 2kg",
+    slug: "platinum-whey-protein-star-nutrition",
+    name: "Platinum Whey Protein Star Nutrition",
     category: "proteinas",
-    brand: "MTZ Lab",
-    description: "El tamaño ahorro de nuestra Whey Protein. 66 servicios de 30g.",
+    brand: "Star Nutrition",
+    image: "star-platinum-whey",
+    description: "Proteína de suero de fórmula ultra concentrada. 30 servicios de 25g de proteína.",
     variants: [
-      { sku: "WHEY-2K-CHOC", label: "2kg - Chocolate", priceCents: 8990000, stock: 14 },
-      { sku: "WHEY-2K-VAIN", label: "2kg - Vainilla", priceCents: 8990000, stock: 10 },
+      { sku: "WHEY-2K-CHOC", label: "2lb - Chocolate", priceCents: 8990000, stock: 14 },
+      { sku: "WHEY-2K-VAIN", label: "2lb - Vainilla", priceCents: 8990000, stock: 10 },
     ],
   },
   {
-    slug: "proteina-vegana-900g",
-    name: "Proteína Vegana 900g",
+    slug: "truemade-whey-protein-ena",
+    name: "Truemade Whey Protein ENA",
     category: "proteinas",
-    brand: "MTZ Lab",
-    description: "Mezcla de proteína de arveja y arroz, sin lácteos. 22g de proteína por servicio.",
-    variants: [{ sku: "VEG-900-CHOC", label: "900g - Chocolate", priceCents: 5290000, stock: 9 }],
+    brand: "ENA Sport",
+    image: "ena-truemade-whey",
+    description:
+      "La whey premium de ENA: proteína de suero con 25g por servicio y aminoácidos agregados.",
+    variants: [{ sku: "VEG-900-CHOC", label: "2lb - Chocolate", priceCents: 5290000, stock: 9 }],
   },
   {
-    slug: "caseina-900g",
-    name: "Caseína 900g",
+    slug: "100-whey-protein-ena",
+    name: "100% Whey Protein ENA",
     category: "proteinas",
-    brand: "MTZ Lab",
-    description: "Proteína de absorción lenta, pensada para antes de dormir.",
-    variants: [{ sku: "CAS-900-VAIN", label: "900g - Vainilla", priceCents: 5590000, stock: 8 }],
+    brand: "ENA Sport",
+    image: "ena-100-whey",
+    description: "Proteína de suero para todos los días, con buen sabor y fácil de mezclar.",
+    variants: [{ sku: "CAS-900-VAIN", label: "2lb - Vainilla", priceCents: 5590000, stock: 8 }],
   },
   {
-    slug: "pre-entreno-explosive-300g",
-    name: "Pre-Entreno Explosive 300g",
+    slug: "pre-war-ena",
+    name: "Pre War ENA",
     category: "pre-entrenos",
-    brand: "MTZ Lab",
-    description: "Energía, foco y bombeo para tus sesiones más exigentes. 30 servicios.",
+    brand: "ENA Sport",
+    image: "ena-pre-war",
+    description:
+      "Pre-entreno con beta-alanina y creatina: energía, foco y bombeo para tus sesiones más exigentes.",
     isNew: true,
     variants: [
-      { sku: "PRE-EXP-FRUT", label: "300g - Frutos rojos", priceCents: 3890000, stock: 20 },
-      { sku: "PRE-EXP-LIMA", label: "300g - Limón", priceCents: 3890000, stock: 16 },
+      { sku: "PRE-EXP-FRUT", label: "400g - Fruit punch", priceCents: 3890000, stock: 20 },
+      { sku: "PRE-EXP-LIMA", label: "400g - Limón", priceCents: 3890000, stock: 16 },
     ],
   },
   {
-    slug: "beta-alanina-200g",
-    name: "Beta-Alanina 200g",
+    slug: "beta-alanina-star-nutrition",
+    name: "Beta Alanina Star Nutrition",
     category: "pre-entrenos",
-    brand: "MTZ Lab",
-    description: "Aminoácido que retrasa la fatiga en series de alta repetición.",
-    variants: [{ sku: "BETA-200", label: "200g - Sin sabor", priceCents: 2790000, stock: 17 }],
+    brand: "Star Nutrition",
+    image: "star-beta-alanina",
+    description:
+      "Beta-alanina 100% pura que retrasa la fatiga en series de alta repetición. 150 servicios.",
+    variants: [{ sku: "BETA-200", label: "300g - Sin sabor", priceCents: 2790000, stock: 17 }],
   },
   {
-    slug: "cafeina-200mg-90-caps",
-    name: "Cafeína 200mg x 90 cápsulas",
+    slug: "pre-workout-wild-gentech",
+    name: "Pre Workout Wild Gentech",
     category: "pre-entrenos",
-    brand: "MTZ Lab",
-    description: "Cafeína anhidra en cápsulas para un impulso de energía medido.",
-    variants: [{ sku: "CAF-200-90", label: "90 cápsulas", priceCents: 1890000, stock: 28 }],
+    brand: "Gentech",
+    image: "gentech-pre-workout-wild",
+    description: "Pre-entreno para energía, foco y rendimiento en cada sesión.",
+    variants: [{ sku: "CAF-200-90", label: "400g - Frutal", priceCents: 1890000, stock: 28 }],
   },
   {
-    slug: "shaker-600ml",
-    name: "Shaker 600ml",
+    slug: "shaker-premium-ena",
+    name: "Shaker Premium ENA",
     category: "accesorios",
-    brand: "MTZ Sport",
-    description: "Shaker con mezclador metálico y tapa antiderrames. Libre de BPA.",
+    brand: "ENA Sport",
+    image: "ena-shaker",
+    description: "Shaker de acero con tapa antiderrames y pico con traba. Libre de BPA.",
     variants: [
-      { sku: "SHK-600-NEG", label: "600ml - Negro", priceCents: 890000, stock: 50 },
-      { sku: "SHK-600-LIM", label: "600ml - Lima", priceCents: 890000, stock: 35 },
+      { sku: "SHK-600-NEG", label: "Blanco", priceCents: 890000, stock: 50 },
+      { sku: "SHK-600-LIM", label: "Negro", priceCents: 890000, stock: 35 },
     ],
   },
   {
@@ -148,6 +165,7 @@ const products: ProductSeed[] = [
     name: "Cinturón de levantamiento",
     category: "accesorios",
     brand: "MTZ Sport",
+    image: "mtz-cinturon",
     description: "Cinturón de cuero reforzado para sentadillas y peso muerto.",
     variants: [
       { sku: "CIN-M", label: "Talle M", priceCents: 2490000, stock: 6 },
@@ -155,14 +173,13 @@ const products: ProductSeed[] = [
     ],
   },
   {
-    slug: "barritas-proteicas-x12",
-    name: "Barritas proteicas x12",
+    slug: "snack-bar-gentech",
+    name: "Snack Bar Gentech x10",
     category: "accesorios",
-    brand: "MTZ Lab",
-    description: "Caja de 12 barritas con 20g de proteína. Un snack que suma al objetivo.",
-    variants: [
-      { sku: "BAR-12-CHOC", label: "Caja x12 - Chocolate", priceCents: 2990000, stock: 24 },
-    ],
+    brand: "Gentech",
+    image: "gentech-snack-bar",
+    description: "Caja de 10 barritas proteicas con fibra. Un snack que suma al objetivo.",
+    variants: [{ sku: "BAR-12-CHOC", label: "Caja x10 - Brownie", priceCents: 2990000, stock: 24 }],
   },
 ];
 
@@ -175,9 +192,9 @@ const combos = [
     stock: 10,
     isFeatured: true,
     items: [
-      { sku: "WHEY-1K-CHOC", label: "1x Whey Protein 1kg Chocolate" },
-      { sku: "CRE-MONO-300", label: "1x Creatina Monohidratada 300g" },
-      { sku: "SHK-600-NEG", label: "1x Shaker 600ml" },
+      { sku: "WHEY-1K-CHOC", label: "1x Whey Protein Premium Gentech 1kg Chocolate" },
+      { sku: "CRE-MONO-300", label: "1x Creatina Monohidrato Star Nutrition 300g" },
+      { sku: "SHK-600-NEG", label: "1x Shaker Premium ENA" },
     ],
   },
   {
@@ -188,9 +205,9 @@ const combos = [
     stock: 6,
     isFeatured: true,
     items: [
-      { sku: "WHEY-2K-CHOC", label: "1x Whey Protein 2kg Chocolate" },
-      { sku: "PRE-EXP-FRUT", label: "1x Pre-Entreno Explosive 300g" },
-      { sku: "BETA-200", label: "1x Beta-Alanina 200g" },
+      { sku: "WHEY-2K-CHOC", label: "1x Platinum Whey Protein Star Nutrition 2lb Chocolate" },
+      { sku: "PRE-EXP-FRUT", label: "1x Pre War ENA Fruit punch" },
+      { sku: "BETA-200", label: "1x Beta Alanina Star Nutrition 300g" },
     ],
   },
 ];
@@ -223,7 +240,7 @@ export async function seedDatabase(db: Db): Promise<void> {
         description: p.description,
         isNew: p.isNew ?? false,
         isPublished: true,
-        primaryImageUrl: `/products/${p.category}.webp`,
+        primaryImageUrl: `/products/${p.image ?? p.category}.webp`,
         seoTitle: p.name,
         seoDescription: p.description.slice(0, 155),
       })
@@ -268,7 +285,7 @@ export async function seedDatabase(db: Db): Promise<void> {
         stockQuantity: c.stock,
         isPublished: true,
         isFeatured: c.isFeatured,
-        primaryImageUrl: "/products/combos.webp",
+        primaryImageUrl: `/products/${c.slug}.webp`,
         seoTitle: c.name,
         seoDescription: `${c.name}: llevá todo junto y ahorrá.`,
       })
@@ -276,7 +293,7 @@ export async function seedDatabase(db: Db): Promise<void> {
       .returning({ id: schema.combo.id });
     await db
       .update(schema.combo)
-      .set({ primaryImageUrl: "/products/combos.webp" })
+      .set({ primaryImageUrl: `/products/${c.slug}.webp` })
       .where(sql`${schema.combo.slug} = ${c.slug} and ${schema.combo.primaryImageUrl} is null`);
     const created = inserted[0];
     if (!created) continue; // combo already seeded, so are its items

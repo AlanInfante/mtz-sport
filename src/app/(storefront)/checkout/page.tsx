@@ -5,9 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/storefront/CheckoutForm";
 import { buttonVariants } from "@/components/ui/button";
-import { getEnv } from "@/lib/env";
 import { formatMoney } from "@/lib/money";
-import { buildWhatsAppLink, GENERIC_GREETING } from "@/lib/whatsapp";
 import { getCartViewByToken } from "@/server/cart/cart";
 import { CART_COOKIE_NAME } from "@/server/cart/constants";
 import { placeOrderAction } from "./actions.ts";
@@ -21,7 +19,6 @@ async function CheckoutContent() {
   await connection();
   const token = (await cookies()).get(CART_COOKIE_NAME)?.value;
   const view = await getCartViewByToken(token);
-  const whatsappHref = buildWhatsAppLink(getEnv().NEXT_PUBLIC_WHATSAPP_NUMBER, GENERIC_GREETING);
 
   if (view.lines.length === 0) {
     return (
@@ -51,11 +48,7 @@ async function CheckoutContent() {
             .
           </div>
         ) : null}
-        <CheckoutForm
-          placeOrder={placeOrderAction}
-          whatsappHref={whatsappHref}
-          disabled={blocked}
-        />
+        <CheckoutForm placeOrder={placeOrderAction} disabled={blocked} />
       </div>
 
       <aside aria-labelledby="resumen" className="h-fit rounded-card bg-card p-6">

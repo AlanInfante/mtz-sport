@@ -22,7 +22,7 @@ vi.mock("next/server", async (importOriginal) => ({
 
 const valid = { customerName: "Sofía R.", quote: "Llegó rapidísimo y el sabor es genial." };
 
-describe("admin testimonials and the homepage trust section", () => {
+describe("admin testimonials", () => {
   beforeAll(async () => {
     await startAuthServer();
   });
@@ -51,16 +51,11 @@ describe("admin testimonials and the homepage trust section", () => {
     expect(names).toEqual(["Primera", "Segunda", "Tercera"]);
   });
 
-  it("renders the trust section on the home with published testimonials, and nothing when there are none", async () => {
+  it("keeps testimonials off the home, even published ones (the section was removed)", async () => {
     await seedDatabase(testDb); // seeds one published testimonial
-    const withOne = renderToStaticMarkup(await HomePage());
-    expect(withOne).toContain("Lo que dicen nuestros clientes");
-    expect(withOne).toContain("Lucas M.");
-
-    await testDb.update(testimonial).set({ isPublished: false });
-    const none = renderToStaticMarkup(await HomePage());
-    expect(none).not.toContain("Lo que dicen nuestros clientes");
-    expect(none).not.toContain("Lucas M.");
+    const html = renderToStaticMarkup(await HomePage());
+    expect(html).not.toContain("Lo que dicen nuestros clientes");
+    expect(html).not.toContain("Lucas M.");
   });
 
   it("lets the operator create, publish, hide, edit and delete testimonials", async () => {

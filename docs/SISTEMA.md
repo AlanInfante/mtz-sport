@@ -144,9 +144,18 @@ un token.
 ### Marca
 
 Logo en `public/brand/mtz-sports-logo.png` (pesa rusa negra, "MTZ" rojo, "sports" blanco, fondo
-transparente). Los colores de la paleta salen de ese logo. Las fotos de `public/mundo/` son de
-Wikimedia Commons con licencia abierta; su crédito está en el footer
-(`src/components/storefront/StorefrontFooter.tsx`).
+transparente). Los colores de la paleta salen de ese logo. La pesa rusa también está redibujada en
+SVG (`KettlebellMark`) para usarla como recurso gráfico en cualquier tamaño y color. El storefront no
+usa fotos de archivo: la foto del hero es propia (`public/fotos/`) y el resto son fotos de producto.
+
+### Fotos de producto
+
+Los productos del seed son reales, de marcas que se venden en Argentina (Star Nutrition, ENA Sport,
+Gentech). Sus fotos son las oficiales de cada marca, descargadas de sus tiendas y normalizadas a
+800×800 webp sobre fondo blanco, en `public/products/<marca>-<producto>.webp`. Las imágenes de los
+combos y el banner del home están compuestas con esas mismas fotos. El cinturón, producto propio,
+lleva el logo hasta tener foto. Los precios del seed son de ejemplo: el operador pone los reales
+desde `/admin/productos`, y ahí también sube la foto de cada producto nuevo.
 
 ### Tipografía
 
@@ -156,7 +165,7 @@ etiquetas en 600; cuerpo en 400.
 ### Espaciado, radios y forma
 
 - Escala de espaciado base 4px: `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`.
-- Radios: `8px` inputs y botones, `16px` tarjetas, `full` badges y avatares.
+- Radios: `8px` inputs, `full` (píldora) en los botones de acción del storefront, `16px` tarjetas, `full` badges y avatares.
 - Sin sombras ni bordes de 1px en el storefront: los bloques se separan por relleno (`bg-card`,
   `bg-inverse`) y espacio.
 - Ancho máximo de contenido: `1280px` (`max-w-7xl`).
@@ -168,10 +177,21 @@ etiquetas en 600; cuerpo en 400.
 
 ### Movimiento
 
-150–200ms para hover y foco; 250ms para el drawer del carrito y los modales. La barra de anuncios
-corre en loop (`animate-marquee`), el hero entra con `animate-rise` y las secciones suben al entrar
-en pantalla (`reveal`, CSS scroll-driven, sin JavaScript). Todo respeta `prefers-reduced-motion`
-(el carrusel no hace autoplay y las animaciones se apagan).
+150–200ms para hover y foco; 250ms para el drawer del carrito y los modales. El lenguaje es el de
+una página de producto tipo Apple, todo en CSS salvo dos piezas:
+
+- **Cinta bajo el header:** tres mensajes que se turnan (`.ribbon-item`).
+- **Hero:** el título sube palabra por palabra (`.word-rise`) y la foto se agranda al scrollear
+  (`.scroll-grow`).
+- **Secciones:** suben al entrar en pantalla (`.reveal`); la frase de "Comprar es así de simple" se
+  enciende palabra por palabra (`.scroll-light`). Son animaciones CSS scroll-driven
+  (`animation-timeline: view()`), sin JavaScript, dentro de `@supports`.
+- **Carriles** (`Rail.tsx`, cliente): combos y nuevos en fila horizontal con snap y flechas.
+- **Calculadora de proteína** (`ProteinCalculator.tsx`, cliente): el número cuenta hasta el valor
+  nuevo y la barra se desliza.
+
+Todo respeta `prefers-reduced-motion`: el carrusel no hace autoplay, las animaciones se apagan y la
+cinta queda quieta en su primer mensaje.
 
 ## 8. Convenciones de código
 

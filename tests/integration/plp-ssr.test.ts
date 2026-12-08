@@ -31,9 +31,9 @@ describe("server-rendered PLP", () => {
   it("renders the published product list with real prices in the server HTML", async () => {
     const html = flat(renderToStaticMarkup(await ProductsPage()));
 
-    expect(html).toContain("Creatina Monohidratada 300g");
+    expect(html).toContain("Creatina Monohidrato Star Nutrition");
     expect(html).toContain("Desde </span>$ 28.900");
-    expect(html).toContain('href="/producto/creatina-monohidratada-300g"');
+    expect(html).toContain('href="/producto/creatina-monohidrato-star-nutrition"');
     expect(html).toContain("<h1");
   });
 
@@ -79,11 +79,11 @@ describe("server-rendered PLP", () => {
       await CategoryPage({ params: Promise.resolve({ categorySlug: "creatina" }) }),
     );
 
-    expect(html).toContain("Creatina Monohidratada 300g");
-    expect(html).not.toContain("Whey Protein 1kg");
+    expect(html).toContain("Creatina Monohidrato Star Nutrition");
+    expect(html).not.toContain("Whey Protein Premium Gentech");
   });
 
-  it("renders an empty state with a WhatsApp link, never a blank table", async () => {
+  it("renders an empty state with a way back to the catalog, never a blank table", async () => {
     await testDb.insert(category).values({ name: "Vitaminas", slug: "vitaminas", sortOrder: 9 });
 
     const html = renderToStaticMarkup(
@@ -91,7 +91,8 @@ describe("server-rendered PLP", () => {
     );
 
     expect(html).toContain("Todavía no hay productos en esta categoría");
-    expect(html).toMatch(/href="https:\/\/wa\.me\/\d+\?text=/);
+    expect(html).toContain('href="/productos"');
+    expect(html).toContain("botón de WhatsApp");
   });
 
   it("responds 404 for a category slug that does not exist", async () => {

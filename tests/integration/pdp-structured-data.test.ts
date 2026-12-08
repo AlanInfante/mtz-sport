@@ -44,24 +44,28 @@ describe("PDP structured data and server HTML", () => {
   it("renders real price and availability in the server HTML, no JavaScript involved", async () => {
     const html = flat(
       renderToStaticMarkup(
-        await ProductPage({ params: Promise.resolve({ slug: "creatina-monohidratada-300g" }) }),
+        await ProductPage({
+          params: Promise.resolve({ slug: "creatina-monohidrato-star-nutrition" }),
+        }),
       ),
     );
 
     expect(html).toContain("<h1");
-    expect(html).toContain("Creatina Monohidratada 300g");
+    expect(html).toContain("Creatina Monohidrato Star Nutrition");
     expect(html).toContain("$ 28.900");
     expect(html).toContain("Disponible");
   });
 
   it("emits a Product JSON-LD with offers.price, offers.priceCurrency=ARS and real availability", async () => {
     const html = renderToStaticMarkup(
-      await ProductPage({ params: Promise.resolve({ slug: "creatina-monohidratada-300g" }) }),
+      await ProductPage({
+        params: Promise.resolve({ slug: "creatina-monohidrato-star-nutrition" }),
+      }),
     );
 
     const jsonLd = productJsonLd(html);
 
-    expect(jsonLd.name).toBe("Creatina Monohidratada 300g");
+    expect(jsonLd.name).toBe("Creatina Monohidrato Star Nutrition");
     expect(jsonLd.offers.price).toBe("28900.00");
     expect(jsonLd.offers.priceCurrency).toBe("ARS");
     expect(jsonLd.offers.availability).toBe("https://schema.org/InStock");
@@ -73,14 +77,16 @@ describe("PDP structured data and server HTML", () => {
     const [prod] = await testDb
       .select()
       .from(product)
-      .where(eq(product.slug, "creatina-monohidratada-300g"));
+      .where(eq(product.slug, "creatina-monohidrato-star-nutrition"));
     await testDb
       .update(variant)
       .set({ stockQuantity: 0, stockReserved: 0 })
       .where(eq(variant.productId, prod?.id ?? ""));
 
     const html = renderToStaticMarkup(
-      await ProductPage({ params: Promise.resolve({ slug: "creatina-monohidratada-300g" }) }),
+      await ProductPage({
+        params: Promise.resolve({ slug: "creatina-monohidrato-star-nutrition" }),
+      }),
     );
 
     expect(productJsonLd(html).offers.availability).toBe("https://schema.org/OutOfStock");
@@ -89,28 +95,34 @@ describe("PDP structured data and server HTML", () => {
   });
 
   it("counts reserved units against availability", async () => {
-    const [prod] = await testDb.select().from(product).where(eq(product.slug, "shaker-600ml"));
+    const [prod] = await testDb
+      .select()
+      .from(product)
+      .where(eq(product.slug, "shaker-premium-ena"));
     await testDb
       .update(variant)
       .set({ stockQuantity: 3, stockReserved: 3 })
       .where(eq(variant.productId, prod?.id ?? ""));
 
     const html = renderToStaticMarkup(
-      await ProductPage({ params: Promise.resolve({ slug: "shaker-600ml" }) }),
+      await ProductPage({ params: Promise.resolve({ slug: "shaker-premium-ena" }) }),
     );
 
     expect(productJsonLd(html).offers.availability).toBe("https://schema.org/OutOfStock");
   });
 
   it("escapes markup in product data so JSON-LD can never close the script tag", async () => {
-    const [prod] = await testDb.select().from(product).where(eq(product.slug, "caseina-900g"));
+    const [prod] = await testDb
+      .select()
+      .from(product)
+      .where(eq(product.slug, "100-whey-protein-ena"));
     await testDb
       .update(product)
       .set({ name: "Caseína </script><script>alert(1)</script>" })
       .where(eq(product.id, prod?.id ?? ""));
 
     const html = renderToStaticMarkup(
-      await ProductPage({ params: Promise.resolve({ slug: "caseina-900g" }) }),
+      await ProductPage({ params: Promise.resolve({ slug: "100-whey-protein-ena" }) }),
     );
 
     expect(html).not.toContain("</script><script>alert(1)");
@@ -132,7 +144,7 @@ describe("PDP structured data and server HTML", () => {
     );
 
     const flatHtml = flat(html);
-    expect(flatHtml).toContain("1x Whey Protein 1kg Chocolate");
+    expect(flatHtml).toContain("1x Whey Protein Premium Gentech 1kg Chocolate");
     expect(flatHtml).toContain("$ 84.900");
     const jsonLd = productJsonLd(html);
     expect(jsonLd.offers.price).toBe("84900.00");

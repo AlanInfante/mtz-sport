@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-const PUBLIC_PAGES = ["/", "/productos", "/producto/shaker-600ml", "/combo/combo-fuerza", "/blog"];
+const PUBLIC_PAGES = [
+  "/",
+  "/productos",
+  "/producto/shaker-premium-ena",
+  "/combo/combo-fuerza",
+  "/blog",
+];
 
 test.describe("<head> of public pages (raw server HTML, no JavaScript)", () => {
   for (const path of PUBLIC_PAGES) {

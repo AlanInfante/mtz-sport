@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FloatingWhatsAppButton } from "@/components/storefront/FloatingWhatsAppButton";
 import { JsonLd } from "@/components/storefront/JsonLd";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { PurchasePanel } from "@/components/storefront/PurchasePanel";
@@ -96,27 +97,38 @@ export default async function ProductPage({ params }: Props) {
       />
 
       <nav aria-label="Migas de pan" className="text-sm text-fg-muted">
-        <Link href="/productos" className="hover:underline">
-          Productos
-        </Link>
-        {" / "}
-        <Link href={`/productos/${product.categorySlug}`} className="hover:underline">
-          {product.categoryName}
-        </Link>
+        <ol className="flex flex-wrap gap-2">
+          <li>
+            <Link href="/productos" className="underline-offset-4 hover:text-fg hover:underline">
+              Productos
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link
+              href={`/productos/${product.categorySlug}`}
+              className="underline-offset-4 hover:text-fg hover:underline"
+            >
+              {product.categoryName}
+            </Link>
+          </li>
+        </ol>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <ProductGallery name={product.name} images={images} />
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+        {/* The photo stays in view while the shopper reads the long column beside it. */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <ProductGallery name={product.name} images={images} />
+        </div>
 
-        <div className="flex flex-col gap-6">
-          <div>
-            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-2">
+            {product.brand ? (
+              <p className="text-lg font-semibold text-fg-muted">{product.brand}</p>
+            ) : null}
+            <h1 className="text-4xl leading-none font-extrabold tracking-tighter text-balance sm:text-5xl">
               {product.name}
             </h1>
-            <p className="mt-2 text-lg">
-              {product.categoryName}
-              {product.brand ? ` · ${product.brand}` : ""}
-            </p>
           </div>
 
           <PurchasePanel
@@ -130,35 +142,33 @@ export default async function ProductPage({ params }: Props) {
               available: variant.available,
             }))}
             addToCart={addToCartAction}
-            whatsappHref={whatsappHref}
           />
 
           {product.description ? (
-            <section aria-labelledby="descripcion">
-              <h2 id="descripcion" className="mb-2 text-2xl font-extrabold">
+            <section aria-labelledby="descripcion" className="border-t border-border pt-8">
+              <h2 id="descripcion" className="mb-3 text-xl font-extrabold">
                 Descripción
               </h2>
-              <p className="text-lg whitespace-pre-line">{product.description}</p>
+              <p className="max-w-prose text-lg leading-relaxed whitespace-pre-line">
+                {product.description}
+              </p>
             </section>
           ) : null}
 
-          <section aria-labelledby="presentaciones">
-            <h2 id="presentaciones" className="mb-2 text-2xl font-extrabold">
+          <section aria-labelledby="presentaciones" className="border-t border-border pt-8">
+            <h2 id="presentaciones" className="mb-3 text-xl font-extrabold">
               Presentaciones y precios
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-border">
               {variants.map((variant) => (
-                <li
-                  key={variant.id}
-                  className="flex justify-between gap-4 rounded-input bg-card px-4 py-3"
-                >
+                <li key={variant.id} className="flex items-baseline justify-between gap-4 py-3">
                   <span>
                     {variant.optionLabel}
                     <span className="block text-sm text-fg-muted">
                       {availabilityLabel(variant.available)}
                     </span>
                   </span>
-                  <span className="font-semibold">
+                  <span className="font-bold tabular-nums">
                     {formatMoney(variant.priceCents, variant.currency)}
                   </span>
                 </li>
@@ -173,13 +183,14 @@ export default async function ProductPage({ params }: Props) {
             <h2 id="entrega" className="mb-2 text-xl font-extrabold">
               Entrega en Castelar y Zona Oeste
             </h2>
-            <p>
+            <p className="text-on-inverse-muted">
               Entregamos en Castelar y Zona Oeste, o podés retirar en el local. Pagás con Mercado
               Pago o en efectivo.
             </p>
           </section>
         </div>
       </div>
+      <FloatingWhatsAppButton href={whatsappHref} forPage />
     </main>
   );
 }

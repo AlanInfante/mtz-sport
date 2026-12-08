@@ -74,11 +74,9 @@ function Choice({
 
 export function CheckoutForm({
   placeOrder,
-  whatsappHref,
   disabled,
 }: {
   placeOrder: PlaceOrderAction;
-  whatsappHref: string;
   disabled: boolean;
 }) {
   const [pending, startTransition] = useTransition();
@@ -198,11 +196,7 @@ export function CheckoutForm({
           register={register}
         />
         <p className="text-sm text-fg-muted">
-          ¿Querés consultar por descuentos pagando en efectivo?{" "}
-          <a className="underline" href={whatsappHref} target="_blank" rel="noopener noreferrer">
-            Escribinos por WhatsApp
-          </a>
-          .
+          ¿Querés consultar por descuentos pagando en efectivo? Escribinos con el botón de WhatsApp.
         </p>
       </fieldset>
 

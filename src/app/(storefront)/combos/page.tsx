@@ -3,9 +3,7 @@ import { CatalogHeader } from "@/components/storefront/CatalogHeader";
 import { CategoryNav } from "@/components/storefront/CategoryNav";
 import { ComboCard } from "@/components/storefront/ComboCard";
 import { EmptyCatalog } from "@/components/storefront/EmptyCatalog";
-import { getEnv } from "@/lib/env";
 import { absoluteUrl } from "@/lib/site";
-import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { getCategories, getPublishedCombos } from "@/server/catalog/queries";
 
 // SEO pages block on purpose: price, availability and JSON-LD must be in the server HTML even with
@@ -25,10 +23,6 @@ export function generateMetadata(): Metadata {
 
 export default async function CombosPage() {
   const [combos, categories] = await Promise.all([getPublishedCombos(), getCategories()]);
-  const whatsappHref = buildWhatsAppLink(
-    getEnv().NEXT_PUBLIC_WHATSAPP_NUMBER,
-    "Hola MTZ Sport! Quiero consultar por los combos.",
-  );
 
   return (
     <main className="flex flex-col gap-8">
@@ -38,7 +32,7 @@ export default async function CombosPage() {
       />
       <CategoryNav categories={categories} />
       {combos.length === 0 ? (
-        <EmptyCatalog message="Todavía no hay combos publicados." whatsappHref={whatsappHref} />
+        <EmptyCatalog message="Todavía no hay combos publicados." />
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {combos.map((combo) => (

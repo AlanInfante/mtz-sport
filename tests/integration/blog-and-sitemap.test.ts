@@ -78,7 +78,7 @@ describe("blog, sitemap and robots", () => {
     it("lists every published product, combo and post with an absolute canonical URL", async () => {
       const list = await urls();
 
-      expect(list).toContain(`${SITE}/producto/creatina-monohidratada-300g`);
+      expect(list).toContain(`${SITE}/producto/creatina-monohidrato-star-nutrition`);
       expect(list).toContain(`${SITE}/combo/combo-fuerza`);
       expect(list).toContain(`${SITE}/blog/como-tomar-creatina`);
       expect(list).toContain(`${SITE}/productos/creatina`);
@@ -97,19 +97,19 @@ describe("blog, sitemap and robots", () => {
       await testDb
         .update(product)
         .set({ isPublished: false })
-        .where(eq(product.slug, "whey-protein-1kg"));
+        .where(eq(product.slug, "whey-protein-premium-gentech"));
       await testDb
         .update(product)
         .set({ deletedAt: new Date() })
-        .where(eq(product.slug, "caseina-900g"));
+        .where(eq(product.slug, "100-whey-protein-ena"));
       await testDb.update(combo).set({ isPublished: false }).where(eq(combo.slug, "combo-volumen"));
 
       const list = (await urls()).join("\n");
 
       expect(list).not.toContain("/blog/borrador");
       expect(list).not.toContain("/blog/futuro");
-      expect(list).not.toContain("/producto/whey-protein-1kg");
-      expect(list).not.toContain("/producto/caseina-900g");
+      expect(list).not.toContain("/producto/whey-protein-premium-gentech");
+      expect(list).not.toContain("/producto/100-whey-protein-ena");
       expect(list).not.toContain("/combo/combo-volumen");
       expect(list).toContain("/combo/combo-fuerza");
     });

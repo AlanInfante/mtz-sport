@@ -129,6 +129,11 @@
   padding-inline: calc(50cqw - 50%);
 }
 
+/* Horizontal shelves scroll by touch and arrows; the bar itself is noise there. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
 /* Sections and cards rise into place as they scroll into view (CSS scroll-driven, no script).
    Browsers without view timelines simply show everything in place. */
 @keyframes reveal {
@@ -148,14 +153,131 @@
     animation-timeline: view();
     animation-range: entry 0% entry 40%;
   }
+
+  /* Hero picture: starts inset and rounded, opens to the full column as the page scrolls. */
+  .scroll-grow {
+    animation: grow linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 45%;
+  }
+
+  /* Statement copy: each word lights from the muted ink to the full ink as it crosses the screen. */
+  .scroll-light {
+    animation: light linear both;
+    animation-timeline: view();
+    animation-range: cover 25% cover 45%;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scale(0.86);
+    border-radius: 3rem;
+  }
+  to {
+    transform: scale(1);
+    border-radius: 1rem;
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Hero photo: settles from a slight zoom as the page opens, then a slow drift while it sits. */
+.ken-burns {
+  animation:
+    settle 1400ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    drift 24s ease-in-out 1400ms infinite alternate;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1) translate(-1.5%, -1%);
+  }
+}
+
+/* Hero headline: words rise one after another out of a clipped line. --i is the word's index. */
+.word-rise {
+  display: inline-block;
+  animation: rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Ribbon under the nav: its messages take turns, fading through one slot (no script). */
+.ribbon-item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: ribbon 12s infinite;
+  animation-delay: calc(var(--i, 0) * 4s);
+}
+
+@keyframes ribbon {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  4%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  34% {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* Disclosure menus draw their own control; drop the browser's triangle. */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* One WhatsApp button at a time: a product or combo page's own (with the item's name in the
+   message) replaces the layout's generic one. */
+body:has([data-whatsapp-page]) [data-whatsapp-global] {
+  display: none;
 }
 
 /* Motion is decoration only: everything is in place for visitors who ask for less of it. */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-rise,
-  .reveal {
+  .reveal,
+  .scroll-grow,
+  .scroll-light,
+  .ken-burns,
+  .word-rise {
     animation: none;
+  }
+
+  /* The ribbon holds still on its first message. */
+  .ribbon-item {
+    animation: none;
+  }
+  .ribbon-item:first-child {
+    opacity: 1;
+  }
+  .ribbon-item:not(:first-child) {
+    display: none;
   }
 }
 

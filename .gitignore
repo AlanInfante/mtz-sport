@@ -29,3 +29,7 @@ next-env.d.ts
 
 # Design-skill working files (inspector screenshots and reports)
 .taste-skill/
+
+# Design hook: per-machine consent and edit cache
+.impeccable/config.local.json
+.impeccable/hook.cache.json

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 
-const PDP = "/producto/shaker-600ml";
+const PDP = "/producto/shaker-premium-ena";
 
 // The cart total must always come from the database. These tests drive the real UI (drawer and
 // /carrito) against the built app and a seeded database.
@@ -17,7 +17,7 @@ test.describe("cart drawer", () => {
     await addShakerToCart(page);
 
     const drawer = page.getByRole("dialog", { name: "Tu carrito" });
-    await expect(drawer.getByText("Shaker 600ml")).toBeVisible();
+    await expect(drawer.getByText("Shaker Premium ENA")).toBeVisible();
     await expect(drawer.getByTestId("cart-total")).toHaveText(/\$\s?8\.900/);
     await expect(page.getByTestId("cart-count")).toHaveText("1");
   });
@@ -47,11 +47,11 @@ test.describe("cart drawer", () => {
 
     await page.goto("/carrito");
     await expect(page.getByRole("heading", { name: "Tu carrito", level: 1 })).toBeVisible();
-    await expect(page.getByText("Shaker 600ml")).toBeVisible();
+    await expect(page.getByText("Shaker Premium ENA")).toBeVisible();
     await expect(page.getByTestId("cart-total")).toHaveText(/\$\s?8\.900/);
 
     await page.reload();
-    await expect(page.getByText("Shaker 600ml")).toBeVisible();
+    await expect(page.getByText("Shaker Premium ENA")).toBeVisible();
   });
 
   test("an empty cart page offers the catalog", async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe("cart drawer", () => {
     page,
   }) => {
     // Its own product, so the price edit cannot disturb tests running in parallel.
-    await addShakerToCart(page, "/producto/cafeina-200mg-90-caps");
+    await addShakerToCart(page, "/producto/pre-workout-wild-gentech");
     const sql = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
     try {
       await sql`update variant set price_cents = 1990000 where sku = 'CAF-200-90'`;
